@@ -1,3 +1,4 @@
+import { SecretLesson } from "../features/easter-egg/SecretLesson";
 import { AdminPage } from "../features/admin/AdminPage";
 import { AuthPage } from "../features/auth/pages/AuthPage";
 import { AccountPage } from "../features/auth/pages/AccountPage";
@@ -61,6 +62,7 @@ export default function App() {
         )}
       </main>
       <Footer />
+      <SecretLesson />
     </>
   );
 }

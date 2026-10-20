@@ -1,0 +1,84 @@
+.secret-lesson {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 72px #0005;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.secret-lesson::backdrop {
+  background: #081810c9;
+}
+.secret-lesson-content {
+  padding: 32px;
+}
+.secret-lesson-heading {
+  display: flex;
+  align-items: start;
+  gap: 20px;
+}
+.secret-lesson-heading h2 {
+  font:
+    700 2rem/1.3 Kalam,
+    cursive;
+  letter-spacing: -0.02em;
+  color: var(--link);
+  margin: 0;
+  flex: 1;
+}
+.secret-lesson-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+}
+.secret-lesson-close:hover {
+  background: var(--hover);
+}
+.secret-lesson-content p {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 68ch;
+  margin: 16px 0 26px;
+}
+.secret-lesson-video {
+  background: #26332b;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+}
+.secret-lesson-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border: 0;
+}
+.secret-lesson-content > a {
+  display: inline-flex;
+  margin-top: 22px;
+}
+html:has(.secret-lesson[open]) {
+  overflow: hidden;
+}
+@media (max-width: 560px) {
+  .secret-lesson-content {
+    padding: 22px 18px;
+  }
+  .secret-lesson-heading {
+    gap: 12px;
+  }
+  .secret-lesson-heading h2 {
+    font-size: 1.625rem;
+  }
+}

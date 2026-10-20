@@ -1,5 +1,7 @@
 import { AuthNav } from "../../features/auth/components/AuthNav";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigation } from "../../app/Navigation";
+import type { Program } from "../../features/catalog/types";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
 import { localizeCategory } from "../../i18n/content/categories";
@@ -12,8 +14,49 @@ import { ThemeToggle } from "../../theme/ThemeToggle";
 export function Header() {
   const { locale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openProgram, setOpenProgram] = useState<Program | null>(null);
+  const header = useRef<HTMLElement>(null);
+  const { location } = useNavigation();
+  useEffect(() => {
+    setMenuOpen(false);
+    setOpenProgram(null);
+  }, [location.pathname, location.search, location.hash, locale]);
+  useEffect(() => {
+    function dismiss(event: Event) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      // Switching mobile triggers must not collapse the previous panel on
+      // pointerdown: that would move the new trigger before its click lands.
+      const dropdown =
+        target instanceof Element ? target.closest(".nav-dropdown") : null;
+      if (!dropdown || !header.current?.contains(dropdown))
+        setOpenProgram(null);
+      if (!header.current?.contains(target)) setMenuOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      const trigger = header.current?.querySelector<HTMLButtonElement>(
+        '[aria-expanded="true"].nav-dropdown-trigger',
+      );
+      if (trigger) trigger.focus();
+      else if (header.current?.querySelector("nav.nav-open"))
+        header.current
+          .querySelector<HTMLButtonElement>(".menu-toggle")
+          ?.focus();
+      setOpenProgram(null);
+      setMenuOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
   return (
-    <header className="site-header" id="top">
+    <header className="site-header" id="top" ref={header}>
       <a className="brand" href="/" aria-label={t("homeLabel")}>
         <BrandLogo />
       </a>
@@ -22,7 +65,10 @@ export function Header() {
         type="button"
         aria-expanded={menuOpen}
         aria-controls="main-nav"
-        onClick={() => setMenuOpen((v) => !v)}
+        onClick={() => {
+          setMenuOpen((v) => !v);
+          setOpenProgram(null);
+        }}
       >
         {t(menuOpen ? "close" : "menu")}
         <svg
@@ -44,16 +90,28 @@ export function Header() {
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest("a")) {
             setMenuOpen(false);
-            event.currentTarget
-              .querySelectorAll("details")
-              .forEach((item) => item.removeAttribute("open"));
+            setOpenProgram(null);
           }
         }}
       >
         <a href="/egitmenler">{t("instructors")}</a>
         {programs.map((program) => (
-          <details className="nav-dropdown" key={program}>
-            <summary>
+          <div
+            className="nav-dropdown"
+            key={program}
+            data-dropdown-open={openProgram === program}
+          >
+            <button
+              type="button"
+              className="nav-dropdown-trigger"
+              aria-expanded={openProgram === program}
+              aria-controls={`nav-${program.toLowerCase()}`}
+              onClick={() =>
+                setOpenProgram((current) =>
+                  current === program ? null : program,
+                )
+              }
+            >
               {program}
               <svg
                 viewBox="0 0 16 16"
@@ -64,18 +122,23 @@ export function Header() {
               >
                 <path d="m4 6 4 4 4-4" />
               </svg>
-            </summary>
-            <div className="dropdown-panel">
-              {categories
-                .filter((c) => c.program === program)
-                .map((c) => localizeCategory(c, locale))
-                .map((c) => (
-                  <a href={educationPath(program, c.slug)} key={c.slug}>
-                    {c.title}
-                  </a>
-                ))}
-            </div>
-          </details>
+            </button>
+            {openProgram === program && (
+              <div
+                className="dropdown-panel"
+                id={`nav-${program.toLowerCase()}`}
+              >
+                {categories
+                  .filter((c) => c.program === program)
+                  .map((c) => localizeCategory(c, locale))
+                  .map((c) => (
+                    <a href={educationPath(program, c.slug)} key={c.slug}>
+                      {c.title}
+                    </a>
+                  ))}
+              </div>
+            )}
+          </div>
         ))}
       </nav>
       <div className="header-preferences">

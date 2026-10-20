@@ -16,3 +16,5 @@
 @import "./features/interests/interests.css";
 @import "./features/learning/learning.css";
 @import "./features/admin/admin.css";
+
+@import "./features/easter-egg/easter-egg.css";
