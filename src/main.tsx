@@ -1,3 +1,4 @@
+import { AchievementProvider } from "./features/achievements/AchievementProvider";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { PreferencesProvider } from "./features/interests/PreferencesProvider";
 import { LearningProvider } from "./features/learning/LearningProvider";
@@ -10,6 +11,7 @@ import { NavigationProvider } from "./app/Navigation";
 import { CatalogProvider } from "./features/catalog/CatalogProvider";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import "./styles.css";
+import "./features/achievements/achievements.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -21,7 +23,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
               <PreferencesProvider>
                 <CatalogProvider>
                   <LearningProvider>
-                    <App />
+                    <AchievementProvider>
+                      <App />
+                    </AchievementProvider>
                   </LearningProvider>
                 </CatalogProvider>
               </PreferencesProvider>

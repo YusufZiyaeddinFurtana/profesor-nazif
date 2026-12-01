@@ -1,35 +1,35 @@
 import type { Lesson, Program } from "../../catalog/types";
-import type { CourseGroup, EducationCategory } from "../types";
+import type { CourseGroup, EducationCategory, FrcGroupSlug } from "../types";
 
-const baseGroups: CourseGroup[] = [
+const individualCourseLinks: CourseGroup[] = [
   {
-    id: "frc-mekanik",
+    id: "ftc-mechanics",
     categorySlug: "mechanics",
-    program: "FRC",
+    program: "FTC",
     title: "Mekanik",
     description:
       "Robotun gövdesi, hareket sistemi ve parçaların birlikte çalışma mantığı.",
   },
   {
-    id: "frc-elektronik",
+    id: "ftc-electronics",
     categorySlug: "electronics",
-    program: "FRC",
+    program: "FTC",
     title: "Elektronik",
     description:
       "Güç, bağlantılar ve sensörlerden gelen bilgiyi güvenle kullanma.",
   },
   {
-    id: "frc-yazilim",
+    id: "ftc-programming",
     categorySlug: "programming",
-    program: "FRC",
+    program: "FTC",
     title: "Yazılım",
     description:
-      "WPILib, Java, otonom davranışlar ve robot kontrolünün temelleri.",
+      "FTC robotları için komutlar, sensörler ve otonom kontrol.",
   },
   {
-    id: "frc-business",
+    id: "ftc-business-management",
     categorySlug: "business-management",
-    program: "FRC",
+    program: "FTC",
     title: "Business Management",
     description:
       "Kaynak geliştirme, takım sürekliliği, liderlik ve hikâyemizi anlatma.",
@@ -65,128 +65,178 @@ const baseGroups: CourseGroup[] = [
   },
 ];
 
-export const courseGroups: CourseGroup[] = [
-  ...baseGroups,
-  ...["mechanics", "electronics", "programming", "business-management"].map(
-    (slug) => {
-      const source = baseGroups.find(
-        (c) => c.program === "FRC" && c.categorySlug === slug,
-      )!;
-      return {
-        ...source,
-        id: `ftc-${slug}`,
-        program: "FTC" as const,
-        description:
-          slug === "programming"
-            ? "FTC robotları için komutlar, sensörler ve otonom kontrol."
-            : source.description,
-      };
-    },
-  ),
-];
-
-const frcTopics = [
+const frcGroups = [
   {
-    slug: "scouting",
-    title: "Scouting",
-    group: "Business Management",
-    description: "Maçları gözlemleyip bilgiyi takım kararlarına dönüştürme.",
+    id: "frc-engineering",
+    categorySlug: "engineering",
+    program: "FRC",
+    title: "Eng",
+    description: "Robot elektroniği, programlama ve mekanik tasarım.",
   },
   {
-    slug: "mechanics",
-    title: "Mechanics",
-    group: "Mekanik",
-    description: "Şasi, hareket ve mekanizma tasarımının temelleri.",
+    id: "frc-business",
+    categorySlug: "business-management",
+    program: "FRC",
+    title: "Business Management",
+    description:
+      "Takımın çalışmalarını paylaşma, kaynak geliştirme, topluma ulaşma ve takım bilgisini aktarma.",
+  },
+] satisfies (CourseGroup & { categorySlug: FrcGroupSlug })[];
+
+export const courseGroups: CourseGroup[] = [
+  ...frcGroups,
+  ...individualCourseLinks,
+];
+
+const frcTopics: Omit<EducationCategory, "program">[] = [
+  {
+    slug: "electronics",
+    title: "Elektronik",
+    topic: "Electronics",
+    group: "Elektronik",
+    section: "engineering",
+    description: "Kablolama, güç dağıtımı ve sensör bağlantıları.",
   },
   {
     slug: "programming",
     title: "Programming",
+    topic: "Programming",
     group: "Yazılım",
+    section: "engineering",
     description: "Robot kodu, kontrol akışı ve otonom davranışlar.",
   },
   {
-    slug: "electronics",
-    title: "Electronics",
-    group: "Elektronik",
-    description: "Kablolama, güç dağıtımı ve sensör bağlantıları.",
+    slug: "mechanics",
+    title: "Mechanic",
+    topic: "Mechanics",
+    group: "Mekanik",
+    section: "engineering",
+    description: "Şasi, hareket ve mekanizma tasarımının temelleri.",
+  },
+  {
+    slug: "media",
+    title: "Media",
+    topic: "Media",
+    group: "Business Management",
+    section: "business-management",
+    description: "Takım çalışmalarını anlaşılır ve etkili biçimde paylaşma.",
   },
   {
     slug: "fundraising",
     title: "Fundraising",
+    topic: "Fundraising",
     group: "Business Management",
+    section: "business-management",
     description: "Kaynak arama ve destek ilişkilerini planlama.",
   },
   {
-    slug: "sustainability",
-    title: "Sustainability",
+    slug: "outreach",
+    title: "Outreach",
+    topic: "Outreach",
     group: "Business Management",
+    section: "business-management",
+    description: "Topluluğun ihtiyaçlarını keşfetme ve etkinlik planlama.",
+  },
+  {
+    slug: "sustainability",
+    title: "SUS",
+    topic: "Sustainability",
+    group: "Business Management",
+    section: "business-management",
     description: "Takım bilgisini ve işleyişini gelecek sezona taşıma.",
+  },
+];
+
+const legacyFrcTopics = [
+  {
+    slug: "scouting",
+    title: "Scouting",
+    description: "Maçları gözlemleyip bilgiyi takım kararlarına dönüştürme.",
   },
   {
     slug: "leadership",
     title: "Leadership",
-    group: "Business Management",
     description: "Görev paylaşımı, iletişim ve takım içi karar alma.",
   },
   {
     slug: "first",
     title: "FIRST",
-    group: "Business Management",
     description: "FIRST kültürünü ve programın temel yaklaşımını tanıma.",
-  },
-  {
-    slug: "media",
-    title: "Media",
-    group: "Business Management",
-    description: "Takım çalışmalarını anlaşılır ve etkili biçimde paylaşma.",
   },
 ];
 
 /** Route slugs are stable identifiers; display names can change independently. */
+export const frcCategories: EducationCategory[] = frcTopics.map((item) => ({
+  ...item,
+  program: "FRC",
+}));
+
 export const categories: EducationCategory[] = [
-  ...frcTopics.map((item) => ({
+  ...frcCategories,
+  ...individualCourseLinks.map((item) => ({
+    slug: item.categorySlug,
+    program: item.program,
+    title: item.title,
+    group: item.title,
+    description: item.description,
+  })),
+];
+
+const routableCategories: EducationCategory[] = [
+  ...categories,
+  ...legacyFrcTopics.map((item) => ({
     ...item,
     program: "FRC" as const,
+    group: "Business Management",
     topic: item.title,
   })),
-  {
-    slug: "business-management",
-    program: "FRC",
-    title: "Business Management",
-    group: "Business Management",
-    description:
-      "Kaynak geliştirme, liderlik, iletişim ve sürdürülebilirlik ile takım çalışmalarını yönetmeyi keşfet.",
-  },
-  ...courseGroups
-    .filter((item) => item.program === "FLL" || item.program === "FTC")
-    .map((item) => ({
-      slug: item.categorySlug,
-      program: item.program,
-      title: item.title,
-      group: item.title,
-      description: item.description,
-    })),
+  ...frcGroups.map((group) => ({
+    slug: group.categorySlug,
+    program: group.program,
+    title: group.title,
+    group: group.title,
+    description: group.description,
+    isGroup: true as const,
+  })),
 ];
-export const frcCategories = categories.filter(
-  (item) => item.program === "FRC" && item.topic,
-);
+
+type CategorySection = { group?: CourseGroup; categories: EducationCategory[] };
+
+export function getProgramCategorySections(
+  program: Program,
+): CategorySection[] {
+  if (program === "FRC") {
+    return frcGroups.map((group) => ({
+      group,
+      categories: frcCategories.filter(
+        (item) => item.section === group.categorySlug,
+      ),
+    }));
+  }
+  return [{ categories: categories.filter((item) => item.program === program) }];
+}
+
 export function findCategory(program: Program, slug: string) {
-  return categories.find(
+  return routableCategories.find(
     (item) => item.program === program && item.slug === slug,
   );
 }
 export function getCategoryForLesson(lesson: Lesson) {
   return (
-    categories.find(
+    routableCategories.find(
       (item) => item.program === lesson.program && item.topic === lesson.topic,
     ) ??
-    categories.find(
+    routableCategories.find(
       (item) =>
         item.program === lesson.program &&
         item.group === lesson.group &&
         !item.topic,
     )
   );
+}
+
+export function isPublishedLesson(lesson: Lesson) {
+  return lesson.videoAvailable ?? Boolean(lesson.youtubeVideoId);
 }
 export function lessonsInCategory(
   lessons: Lesson[],

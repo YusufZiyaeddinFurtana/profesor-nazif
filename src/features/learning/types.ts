@@ -2,7 +2,7 @@ export type LessonMaterial = {
   lesson_id: string;
   youtube_video_id: string;
   video_duration_seconds: number;
-  exercise_path: string;
+  exercise_path: string | null;
 };
 export type LessonProgress = {
   lesson_id: string;

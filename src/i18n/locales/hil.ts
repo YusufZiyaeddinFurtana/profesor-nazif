@@ -68,7 +68,7 @@ export const messages: Messages = {
   noLessons: "Wala pa sang leksyon sa sini nga larang.",
   programFields: "Mga larang sang pagtuon sa {program}",
   firstLesson: "Abrihi ang una nga leksyon",
-  lessonsPending: "Ginapreparar ang mga leksyon.",
+  lessonsPending: "Ginapreparar ang kurso",
   emptyDescription:
     "Makita diri kag sa menu ang mga leksyon kon madugang na. Sa karon, usisaa anay ang iban nga larang.",
   backProgram: "Balik sa mga kurso sa {program}",

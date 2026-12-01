@@ -11,6 +11,7 @@ import {
   completeExercise,
   loadCompletions,
   loadLearning,
+  loadLessonProgress,
   recordWatch,
 } from "./learningService";
 import type {
@@ -38,6 +39,7 @@ const Context = createContext<
       retry: () => void;
       saveWatch: (id: string, from: number, to: number) => Promise<void>;
       markExercise: (id: string) => Promise<void>;
+      refreshLesson: (id: string) => Promise<void>;
     })
   | null
 >(null);
@@ -65,12 +67,13 @@ export function LearningProvider({ children }: { children: ReactNode }) {
       });
     return () => controller.abort();
   }, [userId, attempt]);
-  async function update(action: () => Promise<LessonProgress>) {
+  async function update(action: () => Promise<LessonProgress | null>) {
     if (!userId || currentUser.current !== userId)
       throw new Error("Sign in required");
     const progress = await action();
-    if (currentUser.current !== userId) return;
+    if (!progress || currentUser.current !== userId) return;
     setResource((old) => {
+      if (old.userId !== userId) return old;
       const previous = old.progress.find(
         (p) => p.lesson_id === progress.lesson_id,
       );
@@ -111,6 +114,7 @@ export function LearningProvider({ children }: { children: ReactNode }) {
         retry: () => setAttempt((v) => v + 1),
         saveWatch: (id, from, to) => update(() => recordWatch(id, from, to)),
         markExercise: (id) => update(() => completeExercise(id)),
+        refreshLesson: (id) => update(() => userId ? loadLessonProgress(userId, id) : Promise.resolve(null)),
       }}
     >
       {children}

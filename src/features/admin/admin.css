@@ -248,3 +248,78 @@
 .admin-page .primary-button:hover {
   transform: none;
 }
+
+.admin-workspace[hidden] {
+  display: none;
+}
+.admin-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+.admin-workspace-actions button {
+  justify-content: center;
+}
+.admin-editor fieldset.admin-assessment-question {
+  padding-block: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-assessment-question legend {
+  font-weight: 700;
+  padding: 0;
+}
+.admin-assessment-fields button {
+  justify-self: start;
+}
+.admin-assessment-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.admin-assessment-check input {
+  accent-color: var(--link);
+}
+.admin-assessment-queue {
+  max-width: 760px;
+}
+.admin-review-list {
+  list-style: none;
+  padding: 0;
+}
+.admin-review-item {
+  border-top: 1px solid var(--line);
+}
+.admin-review-item summary {
+  padding: 16px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.admin-review-item summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-review-content {
+  padding: 6px 0 26px;
+}
+.admin-review-content h3 {
+  font-size: 1rem;
+}
+.admin-review-text,
+.admin-review-content li {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.admin-review-text {
+  white-space: pre-wrap;
+}
+.admin-review-content pre {
+  padding: 16px;
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+}

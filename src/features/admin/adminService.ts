@@ -1,5 +1,5 @@
 import { supabase } from "../../lib/supabase";
-import type { AdminLesson, LessonInput } from "./types";
+import type { AdminLesson, AssessmentReview, LessonInput } from "./types";
 function client() {
   if (!supabase) throw new Error("Supabase unavailable");
   return supabase;
@@ -32,4 +32,19 @@ export async function saveLesson(input: LessonInput) {
   });
   if (error) throw error;
   return data as string;
+}
+
+export async function assessmentQueue(signal: AbortSignal): Promise<AssessmentReview[]> {
+  const { data, error } = await client().rpc("admin_assessment_queue").abortSignal(signal);
+  if (error) throw error;
+  return data as AssessmentReview[];
+}
+
+export async function reviewAssessment(id: number, passed: boolean, feedback: string) {
+  const { error } = await client().rpc("admin_review_assessment", {
+    p_id: id,
+    p_passed: passed,
+    p_feedback: feedback,
+  });
+  if (error) throw error;
 }

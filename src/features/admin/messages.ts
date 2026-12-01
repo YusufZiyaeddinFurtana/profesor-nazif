@@ -28,7 +28,7 @@ const tr = {
     "Dakika:saniye biçiminde, örneğin 1:54. İzleme ilerlemesi için gerçek süreyi gir.",
   pdf: "Alıştırma PDF’i",
   pdfHint:
-    "PDF dosyası, en fazla 10 MB. Yayımlamak için video, süre ve PDF gerekir.",
+    "İsteğe bağlı ek materyal. PDF dosyası en fazla 10 MB olabilir.",
   pdfAttached: "PDF eklendi",
   choosePdf: "PDF seç",
   replacePdf: "PDF’i değiştir",
@@ -48,7 +48,7 @@ const tr = {
   invalidVideo: "Geçerli bir YouTube bağlantısı veya embed kodu gir.",
   invalidDuration: "1 saniye ile 24 saat arasında bir süre gir. Örnek: 1:54.",
   invalidPdf: "En fazla 10 MB olan gerçek bir PDF dosyası seç.",
-  requiredMedia: "Yayımlamak için YouTube videosu, gerçek süre ve PDF ekle.",
+  requiredMedia: "Yayımlamak için YouTube videosu ve gerçek süreyi ekle.",
   saveError:
     "Kaydedilemedi. Bağlantını ve admin yetkini kontrol edip yeniden dene. PDF yüklendiyse tekrar kullanılacak.",
   conflict:
@@ -91,7 +91,7 @@ const en: Copy = {
   durationHint:
     "Minutes:seconds, for example 1:54. Enter the actual duration for progress tracking.",
   pdf: "Exercise PDF",
-  pdfHint: "PDF, up to 10 MB. Publishing requires a video, duration and PDF.",
+  pdfHint: "Optional reference material. PDF files can be up to 10 MB.",
   pdfAttached: "PDF attached",
   choosePdf: "Choose PDF",
   replacePdf: "Replace PDF",
@@ -113,7 +113,7 @@ const en: Copy = {
     "Enter a duration between 1 second and 24 hours. Example: 1:54.",
   invalidPdf: "Choose a real PDF file up to 10 MB.",
   requiredMedia:
-    "Add a YouTube video, actual duration and PDF before publishing.",
+    "Add a YouTube video and its actual duration before publishing.",
   saveError:
     "Could not save. Check your connection and admin access, then retry. An uploaded PDF will be reused.",
   conflict:
@@ -151,7 +151,7 @@ const zh: Copy = {
   duration: "视频时长",
   durationHint: "分钟:秒，例如 1:54。请填写真实时长，以便记录学习进度。",
   pdf: "练习 PDF",
-  pdfHint: "PDF 文件，最大 10 MB。发布需要视频、时长和 PDF。",
+  pdfHint: "可选补充资料。PDF 文件最大为 10 MB。",
   pdfAttached: "已添加 PDF",
   choosePdf: "选择 PDF",
   replacePdf: "更换 PDF",
@@ -171,7 +171,7 @@ const zh: Copy = {
   invalidVideo: "请输入有效的 YouTube 链接或嵌入代码。",
   invalidDuration: "请输入 1 秒至 24 小时的时长，例如 1:54。",
   invalidPdf: "请选择最大 10 MB 的有效 PDF 文件。",
-  requiredMedia: "发布前请添加 YouTube 视频、真实时长和 PDF。",
+  requiredMedia: "发布前请添加 YouTube 视频和真实时长。",
   saveError:
     "无法保存。请检查网络和管理员权限后重试。已上传的 PDF 将重复使用。",
   conflict: "此课程已在另一个会话中修改。请从列表重新打开并应用修改。",
@@ -211,7 +211,7 @@ const hil: Copy = {
     "Minuto:segundo, halimbawa 1:54. Isulat ang matuod nga kalawigon para sa pagrekord sang progreso.",
   pdf: "PDF sang buluhaton",
   pdfHint:
-    "PDF, tubtob 10 MB. Kinahanglan ang video, kalawigon kag PDF para mapublikar.",
+    "Dugang nga materyales (opsyonal). Tubtob 10 MB ang PDF.",
   pdfAttached: "May PDF na",
   choosePdf: "Pilia ang PDF",
   replacePdf: "Ilisi ang PDF",
@@ -234,7 +234,7 @@ const hil: Copy = {
     "Magbutang sang kalawigon halin 1 segundo tubtob 24 oras. Halimbawa: 1:54.",
   invalidPdf: "Magpili sang matuod nga PDF nga indi magsobra sa 10 MB.",
   requiredMedia:
-    "Idugang ang YouTube video, matuod nga kalawigon kag PDF antes magpublikar.",
+    "Idugang ang YouTube video kag ang matuod nga kalawigon antes magpublikar.",
   saveError:
     "Wala natipigan. Susiha ang koneksiyon kag admin nga permiso, dayon tilawi liwat. Gamiton liwat ang na-upload nga PDF.",
   conflict:

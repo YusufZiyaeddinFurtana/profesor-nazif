@@ -3,15 +3,20 @@ import type {
   CourseGroup,
   EducationCategory,
 } from "../../features/education/types";
+import type { Program } from "../../features/catalog/types";
 type Text = { title: string; description: string };
 const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
   en: {
+    "FRC/engineering": {
+      title: "Eng",
+      description: "Robot electronics, programming and mechanical design.",
+    },
     "FRC/scouting": {
       title: "Scouting",
       description: "Observe matches and turn data into team decisions.",
     },
     "FRC/mechanics": {
-      title: "Mechanics",
+      title: "Mechanic",
       description:
         "The foundations of chassis, drivetrain and mechanism design.",
     },
@@ -27,8 +32,12 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
       title: "Fundraising",
       description: "Plan funding sources and relationships with supporters.",
     },
+    "FRC/outreach": {
+      title: "Outreach",
+      description: "Explore community needs and plan events.",
+    },
     "FRC/sustainability": {
-      title: "Sustainability",
+      title: "SUS",
       description:
         "Carry the team’s knowledge and practices into the next season.",
     },
@@ -47,6 +56,16 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
       description: "Share the team’s work clearly and effectively.",
     },
     "FRC/business-management": {
+      title: "Business Management",
+      description:
+        "Share the team’s work, raise funds, engage the community and pass along team knowledge.",
+    },
+    "FTC/mechanics": {
+      title: "Mechanics",
+      description:
+        "The foundations of chassis, drivetrain and mechanism design.",
+    },
+    "FTC/business-management": {
       title: "Business Management",
       description:
         "Explore team management through fundraising, leadership, communication and sustainability.",
@@ -72,6 +91,10 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
     },
   },
   "zh-Hans": {
+    "FRC/engineering": {
+      title: "工程",
+      description: "机器人电子技术、编程与机械设计。",
+    },
     "FRC/scouting": {
       title: "赛事侦察",
       description: "观察比赛，将数据转化为团队决策。",
@@ -92,8 +115,12 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
       title: "筹款",
       description: "规划资金来源与支持者关系。",
     },
+    "FRC/outreach": {
+      title: "社区推广",
+      description: "了解社区需求并策划活动。",
+    },
     "FRC/sustainability": {
-      title: "持续发展",
+      title: "SUS",
       description: "将团队的知识和工作方法传承到下一赛季。",
     },
     "FRC/leadership": {
@@ -109,6 +136,10 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
       description: "清晰、有效地分享团队成果。",
     },
     "FRC/business-management": {
+      title: "团队运营",
+      description: "展示团队成果、筹措资金、联系社区并传承团队知识。",
+    },
+    "FTC/business-management": {
       title: "团队运营",
       description: "通过筹款、领导力、沟通与持续发展，探索团队运营。",
     },
@@ -130,6 +161,10 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
     },
   },
   hil: {
+    "FRC/engineering": {
+      title: "Inhenyeriya",
+      description: "Elektronika sang robot, programming kag disenyo sang mekanismo.",
+    },
     "FRC/scouting": {
       title: "Pag-usisa sang mga hampang",
       description:
@@ -155,8 +190,12 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
       description:
         "Planuhon ang mga ginahalinan sang pondo kag relasyon sa mga nagasuporta.",
     },
+    "FRC/outreach": {
+      title: "Pagpakig-ugyon sa komunidad",
+      description: "Usisaa ang mga kinahanglanon sang komunidad kag magplano sang mga aktibidad.",
+    },
     "FRC/sustainability": {
-      title: "Pagpadayon sang grupo",
+      title: "SUS",
       description:
         "Ipadayon ang ihibalo kag mga pamaagi sang grupo sa masunod nga season.",
     },
@@ -176,6 +215,11 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
         "Ipaambit sing maathag kag epektibo ang mga ginahimo sang grupo.",
     },
     "FRC/business-management": {
+      title: "Pagdumala sang grupo",
+      description:
+        "Ipaambit ang obra sang grupo, magpangita sang pondo, makig-ugyon sa komunidad kag ipanubli ang ihibalo sang grupo.",
+    },
+    "FTC/business-management": {
       title: "Pagdumala sang grupo",
       description:
         "Usisaa ang pagdumala sang grupo paagi sa pagpangita sang pondo, pagpanguna, komunikasyon kag pagpadayon.",
@@ -202,141 +246,28 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
     },
   },
 };
-const groups: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
-  en: {
-    "frc-mekanik": {
-      title: "Mechanics",
-      description:
-        "The robot’s structure, drivetrain and how its parts work together.",
-    },
-    "frc-elektronik": {
-      title: "Electronics",
-      description: "Work safely with power, connections and sensor data.",
-    },
-    "frc-yazilim": {
-      title: "Programming",
-      description:
-        "WPILib, Java, autonomous behavior and the basics of robot control.",
-    },
-    "frc-business": {
-      title: "Business Management",
-      description:
-        "Fundraising, team continuity, leadership and telling our story.",
-    },
-    "fll-robot": {
-      title: "Robot Building",
-      description: "Design, build and improve a robot for its mission.",
-    },
-    "fll-programlama": {
-      title: "Programming",
-      description:
-        "Give commands with blocks, use sensors and build mission sequences.",
-    },
-    "fll-ozdegerler": {
-      title: "Core Values",
-      description:
-        "A culture of creating together, showing respect and sharing what you learn.",
-    },
-    "fll-proje": {
-      title: "Project",
-      description:
-        "Explore a problem, develop an idea and present your solution.",
-    },
-  },
-  "zh-Hans": {
-    "frc-mekanik": {
-      title: "机械",
-      description: "了解机器人的结构、传动系统以及部件如何协同工作。",
-    },
-    "frc-elektronik": {
-      title: "电子",
-      description: "安全使用电源、连接线路与传感器数据。",
-    },
-    "frc-yazilim": {
-      title: "编程",
-      description: "WPILib、Java、自主行为与机器人控制基础。",
-    },
-    "frc-business": {
-      title: "团队运营",
-      description: "筹款、团队传承、领导力与团队故事传播。",
-    },
-    "fll-robot": {
-      title: "机器人搭建",
-      description: "根据任务设计、搭建并改进机器人。",
-    },
-    "fll-programlama": {
-      title: "编程",
-      description: "使用积木编程下达指令、读取传感器并构建任务流程。",
-    },
-    "fll-ozdegerler": {
-      title: "核心价值",
-      description: "共同创造、相互尊重并分享所学的文化。",
-    },
-    "fll-proje": {
-      title: "项目",
-      description: "探索问题、发展创意并展示解决方案。",
-    },
-  },
-  hil: {
-    "frc-mekanik": {
-      title: "Mekanika",
-      description:
-        "Ang lawas sang robot, sistema sang paghulag kag pagbinuligay sang mga piyesa.",
-    },
-    "frc-elektronik": {
-      title: "Elektronika",
-      description:
-        "Luwas nga paggamit sang kuryente, mga koneksyon kag datos halin sa mga sensor.",
-    },
-    "frc-yazilim": {
-      title: "Programming",
-      description:
-        "WPILib, Java, awtonomo nga paghulag kag mga basehan sang pagkontrol sang robot.",
-    },
-    "frc-business": {
-      title: "Pagdumala sang grupo",
-      description:
-        "Pagpangita sang pondo, pagpadayon sang grupo, pagpanguna kag pagsugid sang aton istorya.",
-    },
-    "fll-robot": {
-      title: "Paghimo sang robot",
-      description:
-        "Disenyohi, himua kag pauswaga ang robot para sa buluhaton sini.",
-    },
-    "fll-programlama": {
-      title: "Programming",
-      description:
-        "Maghatag sang mga mando paagi sa blocks, gamita ang mga sensor kag himua ang sunod-sunod nga mga buluhaton.",
-    },
-    "fll-ozdegerler": {
-      title: "Mga prinsipyo",
-      description:
-        "Kultura sang pagbinuligay, pagtahod kag pagpaambit sang natun-an.",
-    },
-    "fll-proje": {
-      title: "Proyekto",
-      description:
-        "Usisaa ang problema, pauswaga ang ideya kag ipresentar ang imo solusyon.",
-    },
-  },
-};
+function categoryText(
+  program: Program,
+  slug: string,
+  locale: Exclude<Locale, "tr">,
+) {
+  const copy = categories[locale];
+  return (
+    copy[`${program}/${slug}`] ??
+    (program === "FTC" ? copy[`FRC/${slug}`] : undefined)
+  );
+}
+
 /** Display copy only: slugs, topics and group keys never change with language. */
 export function localizeCategory(
   category: EducationCategory,
   locale: Locale,
 ): EducationCategory {
-  return locale === "tr"
-    ? category
-    : {
-        ...category,
-        ...categories[locale][
-          `${category.program === "FTC" ? "FRC" : category.program}/${category.slug}`
-        ],
-      };
+  if (locale === "tr") return category;
+  return { ...category, ...categoryText(category.program, category.slug, locale) };
 }
+
 export function localizeGroup(group: CourseGroup, locale: Locale): CourseGroup {
   if (locale === "tr") return group;
-  if (group.program === "FTC")
-    return { ...group, ...categories[locale][`FRC/${group.categorySlug}`] };
-  return { ...group, ...groups[locale][group.id] };
+  return { ...group, ...categoryText(group.program, group.categorySlug, locale) };
 }

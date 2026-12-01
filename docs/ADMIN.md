@@ -31,15 +31,22 @@ Sonraki yazma/yükleme isteği hemen engellenir; panel de sayfa yenileme veya od
 3. Başlık, kısa açıklama ve ders içeriğini gir.
 4. YouTube paylaşım bağlantısını, `https://www.youtube.com/embed/...` adresini veya iframe kodunu yapıştır. Sistem yalnızca YouTube video kimliğini ayıklar; yapıştırdığın HTML'i çalıştırmaz.
 5. Gerçek video süresini `dakika:saniye` biçiminde gir. Örneğin 1 dakika 54 saniye için `1:54`. `saat:dakika:saniye` veya toplam saniye de kabul edilir. Bu değer izleme yüzdesinde kullanılır.
-6. **Alıştırma PDF’i** alanından en fazla 10 MB PDF seç. Dosya özel Supabase Storage alanına yüklenir.
+6. **Alıştırma** türünü seç ve yönergeyi doldur. Kısa sorular için kabul edilen cevapları, blok alıştırması için doğru sırayı, yazı için ölçütleri ve notebook için doldurulacak şablonu ekle.
 7. **Kategori içindeki sıra** küçük olan ders önce görünür. Eşit sayılarda ders kimliği sıralaması uygulanır.
-8. **Taslak kaydet** öğrencilerden gizler. **Yayımla**, video+süre+PDF tamam olduğunda dersi açar. Yayımlanınca **Dersi sitede aç** bağlantısıyla kontrol et.
+8. **Taslak kaydet** öğrencilerden gizler. **Yayımla**, video, süre ve zorunlu alıştırma hazır olduğunda dersi açar. Yayımlanınca **Dersi sitede aç** bağlantısıyla kontrol et.
 
-Örnek video bağlantın `https://www.youtube.com/embed/EhA8PaoGqfE` ve süresi `1:54`. Kendi PDF'ini seçip yayımla. Bu örnek otomatik olarak üretim sitesine eklenmemiştir.
+Yayımlanmış dersin metnini ve sırasını düzenleyebilirsin. Video veya alıştırma değişiyorsa yeni bir ders oluştur. **Yayından kaldır ve kaydet** materyal erişimini kapatır. Geçerli geçmiş ilerleme ve kazanılmış rozetler hesapta kalır.
 
-Mevcut bir dersi soldaki listeden açıp metnini, PDF'ini ve sırasını güncelleyebilirsin. **Yayından kaldır ve kaydet**, katalog ve materyal erişimini kapatır. Bir kere yayımlanmış videonun kimliği/süresi değiştirilmez; farklı video için yeni ders oluştur. Öğrencilerin önceki ilerlemesi ve kazanılmış tamamlama kayıtları silinmez. Kategori, ders ilk kaydedildikten sonra değişmez.
+**Teslimleri incele** bölümünde bekleyen yazı ve notebook çalışmaları görünür. Ölçütler karşılanıyorsa onayla, düzeltme gerekiyorsa geri bildirimle geri gönder. Sertifika için insan incelemesi gereken yazılarda alıştırma ayarından insan incelemesini seç.
 
-Başlangıçtaki dokuz örnek açıklama, önceki görünümü korumak için katalogda listelenir; materyalleri henüz yayımlanmamıştır. Panelde taslak olarak görülürler. Taslak kaydetmek bu açıklamayı da katalogdan gizler.
+### Otomatik değerlendirme
+
+Kısa sorular %80 doğru cevapla, blok sıralama doğru çözümle tamamlanır. Yazı ve notebook teslimleri ilk yayında ekip incelemesine gider. Otomatik değerlendirme için ekip, kullanılacak hizmeti ve öğrenci içeriği aktarımını onayladıktan sonra değerlendiriciyi yayımlar ve `VITE_AUTOMATIC_ASSESSMENT_GRADING=true` ayarını açar. Belirsiz teslimler ve değerlendiriciye ulaşılamayan çalışmalar inceleme kuyruğunda kalır.
+
+`grade-assessment` Edge Function için ayarlar Supabase secrets içinde tutulur:
+
+- Yazı değerlendirmesi için `ASSESSMENT_AI_KEY` ve JSON yanıt destekli bir `ASSESSMENT_AI_MODEL`.
+- Notebook için `ASSESSMENT_NOTEBOOK_URL` ve `ASSESSMENT_NOTEBOOK_TOKEN`. Dersin notebook alıştırmasında, çalıştırılacak kontrol takımının kimliğini gir. HTTPS değerlendirici `{ graderKey, notebook }` alır ve `{ passed, feedback }` döndürür. `passed: null` teslimi insan incelemesine bırakır. Çalıştırma ortamı öğrenci kodunu geçici bir ortamda ağ, üretim verileri ve gizli anahtarlara erişim vermeden çalıştırmalıdır.
 
 ## Ekip için kod haritası
 

@@ -2,7 +2,12 @@ import { useRef, useState, type FormEvent } from "react";
 import { educationPath } from "../../app/routes";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { localizeCategory } from "../../i18n/content/categories";
-import { categories } from "../education/data/categories";
+import { categories, findCategory } from "../education/data/categories";
+import type { Program } from "../catalog/types";
+import { readNotebook, type AssessmentDefinition } from "../learning/assessmentTypes";
+import { AssessmentEditor } from "./AssessmentEditor";
+import { cleanAssessment, assessmentIssue } from "./assessmentInputs";
+import { assessmentAdminMessages } from "./assessmentMessages";
 import { saveLesson, uploadPdf } from "./adminService";
 import { adminMessages } from "./messages";
 import { durationSeconds, durationText, isPdf, youtubeId } from "./inputs";
@@ -22,6 +27,7 @@ export function LessonForm({
 }) {
   const { locale } = useLocale();
   const copy = adminMessages[locale];
+  const assessmentCopy = assessmentAdminMessages[locale];
   const [id] = useState(() => lesson?.id ?? `lesson-${crypto.randomUUID()}`);
   const [course, setCourse] = useState(lesson?.course_id ?? "fll/programlama");
   const [title, setTitle] = useState(lesson?.title ?? ""),
@@ -38,6 +44,9 @@ export function LessonForm({
     [order, setOrder] = useState(String(lesson?.sort_order ?? 0));
   const [file, setFile] = useState<File | null>(null),
     [path, setPath] = useState(lesson?.exercise_path ?? null);
+  const [assessment, setAssessment] = useState<AssessmentDefinition | null>(lesson?.assessment ?? null);
+  const [blockOrder, setBlockOrder] = useState(lesson?.assessment?.order?.map((index) => index + 1).join(", ") ?? "");
+  const [notebookFile, setNotebookFile] = useState<File | null>(null);
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const [busy, setBusy] = useState<"uploading" | "saving" | null>(null),
     [error, setError] = useState<string | null>(null),
@@ -63,11 +72,32 @@ export function LessonForm({
     };
     if (video.trim() && !videoId) return fail(copy.invalidVideo);
     if (duration.trim() && !seconds) return fail(copy.invalidDuration);
-    if (publish && (!videoId || !seconds || (!file && !path)))
+    if (publish && (!videoId || !seconds))
       return fail(copy.requiredMedia);
     lock.current = true;
     setBusy("saving");
     try {
+      let nextAssessment = assessment;
+      if (!lesson?.ever_published && assessment) {
+        let notebook: string | undefined;
+        if (assessment.kind === "notebook" && notebookFile) {
+          try {
+            notebook = JSON.stringify(await readNotebook(notebookFile));
+          } catch {
+            fail(assessmentCopy.invalidTemplate);
+            return;
+          }
+        }
+        nextAssessment = cleanAssessment(assessment, blockOrder, notebook);
+      }
+      if (publish && !lesson?.ever_published) {
+        const issue = assessmentIssue(nextAssessment);
+        if (issue) {
+          fail(assessmentCopy[issue]);
+          return;
+        }
+      }
+      if (!isCurrent()) return;
       let pdfPath = path;
       if (file) {
         if (!(await isPdf(file))) {
@@ -95,6 +125,7 @@ export function LessonForm({
         videoId: videoId ?? null,
         duration: seconds ?? null,
         exercisePath: pdfPath,
+        ...(!lesson?.ever_published && { assessment: nextAssessment }),
         sortOrder: Number(order),
         publish,
         expectedUpdatedAt: version.current,
@@ -104,6 +135,7 @@ export function LessonForm({
       // Persisted success remains true even if refreshing the list fails.
       onDirty(false);
       setSuccess(publish ? "live" : "saved");
+      setAssessment(nextAssessment);
       await onSaved(id).catch(() => {});
       requestAnimationFrame(() => feedback.current?.focus());
     } catch (cause) {
@@ -116,17 +148,18 @@ export function LessonForm({
       if (isCurrent()) setBusy(null);
     }
   }
-  const currentCategory = categories.find(
-    (c) => `${c.program.toLowerCase()}/${c.slug}` === course,
-  );
+  const [program, slug] = course.split("/");
+  const currentCategory = findCategory(program.toUpperCase() as Program, slug);
+  const isListed = categories.some((category) => category === currentCategory);
+  function changed() {
+    onDirty(true);
+    setSuccess(null);
+  }
   return (
     <form
       className="admin-editor"
       onSubmit={submit}
-      onChange={() => {
-        onDirty(true);
-        setSuccess(null);
-      }}
+      onChange={changed}
       aria-busy={!!busy}
     >
       <h2 id="admin-form-title" tabIndex={-1}>
@@ -141,6 +174,11 @@ export function LessonForm({
             disabled={!!lesson}
             aria-describedby={lesson ? "admin-course-hint" : undefined}
           >
+            {lesson && !isListed && (
+              <option value={course}>
+                {currentCategory ? `${currentCategory.program} / ${localizeCategory(currentCategory, locale).title}` : course}
+              </option>
+            )}
             {categories.map((c) => (
               <option
                 key={`${c.program}/${c.slug}`}
@@ -258,6 +296,18 @@ export function LessonForm({
             </p>
           )}
         </div>
+        <AssessmentEditor
+          assessment={assessment}
+          blockOrder={blockOrder}
+          file={notebookFile}
+          locked={Boolean(lesson?.ever_published)}
+          onChange={(value) => {
+            setAssessment(value);
+            changed();
+          }}
+          onBlockOrderChange={setBlockOrder}
+          onFileChange={setNotebookFile}
+        />
       </fieldset>
       <div
         ref={feedback}

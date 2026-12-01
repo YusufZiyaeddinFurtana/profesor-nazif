@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BadgeLedger } from "../../achievements/BadgeLedger";
 import { useAdmin } from "../../admin/AdminProvider";
 import { useAuth } from "../AuthProvider";
 import { useLocale } from "../../../i18n/LocaleProvider";
@@ -62,6 +63,7 @@ export function AccountPage() {
                 {t("adminTitle")}
               </a>
             )}
+            <BadgeLedger />
             <RecommendationsSection />
             <h2 className="account-browse-title">{t("interestsBrowseAll")}</h2>
             <div className="account-programs">

@@ -1,4 +1,6 @@
 import { SecretLesson } from "../features/easter-egg/SecretLesson";
+import { AchievementAnnouncement } from "../features/achievements/AchievementAnnouncement";
+import { TasksPage } from "../features/achievements/TasksPage";
 import { AdminPage } from "../features/admin/AdminPage";
 import { AuthPage } from "../features/auth/pages/AuthPage";
 import { AccountPage } from "../features/auth/pages/AccountPage";
@@ -32,6 +34,7 @@ export default function App() {
         {t("skip")}
       </a>
       <Header />
+      <AchievementAnnouncement />
       <main id="main" tabIndex={-1}>
         {route.kind === "home" ? (
           <HomePage />
@@ -43,6 +46,8 @@ export default function App() {
           <AdminPage />
         ) : route.kind === "account" ? (
           <AccountPage />
+        ) : route.kind === "tasks" ? (
+          <TasksPage taskId={route.taskId} />
         ) : route.kind === "interests" ? (
           <InterestsPage />
         ) : route.kind === "instructors" ? (

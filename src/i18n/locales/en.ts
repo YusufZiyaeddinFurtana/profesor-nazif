@@ -65,7 +65,7 @@ export const messages: Messages = {
   noLessons: "There are no lessons in this field yet.",
   programFields: "{program} learning fields",
   firstLesson: "Open the first lesson",
-  lessonsPending: "Lessons are being prepared.",
+  lessonsPending: "Course in preparation",
   emptyDescription:
     "Lessons will appear here and in the menu when added. In the meantime, explore another field.",
   backProgram: "Back to {program} courses",

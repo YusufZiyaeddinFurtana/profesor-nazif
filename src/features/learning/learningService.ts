@@ -38,6 +38,16 @@ export async function loadLearning(userId: string, signal: AbortSignal) {
     completions: results[3].data as CourseCompletion[],
   };
 }
+export async function loadLessonProgress(userId: string, lessonId: string) {
+  const { data, error } = await client()
+    .from("lesson_progress")
+    .select(progressColumns)
+    .eq("user_id", userId)
+    .eq("lesson_id", lessonId)
+    .maybeSingle();
+  if (error) throw error;
+  return data as LessonProgress | null;
+}
 export async function recordWatch(lessonId: string, from: number, to: number) {
   const { data, error } = await client().rpc("record_lesson_watch", {
     p_lesson_id: lessonId,

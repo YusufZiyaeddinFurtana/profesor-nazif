@@ -63,7 +63,7 @@ export const messages = {
   noLessons: "Bu alana henüz ders eklenmedi.",
   programFields: "{program} eğitim alanları",
   firstLesson: "İlk dersi aç",
-  lessonsPending: "Dersler hazırlanıyor.",
+  lessonsPending: "Eğitim hazırlanıyor",
   emptyDescription:
     "Bu alanın dersleri eklendiğinde burada ve soldaki menüde görünecek. Şimdilik diğer eğitim alanlarına göz atabilirsin.",
   backProgram: "{program} eğitimlerine dön",

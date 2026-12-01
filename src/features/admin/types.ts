@@ -1,3 +1,5 @@
+import type { AssessmentDefinition, AssessmentKind, AssessmentResponse } from "../learning/assessmentTypes";
+
 export type AdminLesson = {
   id: string;
   course_id: string;
@@ -12,6 +14,7 @@ export type AdminLesson = {
   is_published: boolean;
   ever_published: boolean;
   updated_at: string;
+  assessment?: AssessmentDefinition | null;
 };
 export type LessonInput = {
   id: string;
@@ -22,7 +25,19 @@ export type LessonInput = {
   videoId: string | null;
   duration: number | null;
   exercisePath: string | null;
+  assessment?: AssessmentDefinition | null;
   sortOrder: number;
   publish: boolean;
   expectedUpdatedAt: string | null;
+};
+
+export type AssessmentReview = {
+  id: number;
+  lesson_id: string;
+  title: string;
+  kind: AssessmentKind;
+  prompt: string;
+  rubric?: string[] | null;
+  response: AssessmentResponse;
+  submitted_at: string;
 };

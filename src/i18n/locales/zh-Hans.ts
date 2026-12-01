@@ -62,7 +62,7 @@ export const messages: Messages = {
   noLessons: "此领域暂时没有课时。",
   programFields: "{program} 学习领域",
   firstLesson: "打开第一课",
-  lessonsPending: "课程正在准备中。",
+  lessonsPending: "课程正在准备中",
   emptyDescription: "课时添加后会显示在这里和菜单中，你可以先探索其他领域。",
   backProgram: "返回 {program} 课程",
   frcDescription:

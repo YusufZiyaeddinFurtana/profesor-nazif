@@ -5,6 +5,9 @@ import { curricula } from "../data/curricula";
 import { educationPath } from "../../../app/routes";
 import { Arrow } from "../../../components/ui/Arrow";
 import { CourseProgress } from "../../learning/components/CourseProgress";
+import { NextAchievement } from "../../achievements/NextAchievement";
+import { CategoryDirectory } from "./ProgramOverview";
+
 export function CategoryOverview({
   category,
   lessons,
@@ -12,18 +15,49 @@ export function CategoryOverview({
   category: EducationCategory;
   lessons: Lesson[];
 }) {
+  const { t } = useLocale();
+  return (
+    <article className="category-overview">
+      <h1>{category.title}</h1>
+      <p className="education-lead">{category.description}</p>
+      {category.isGroup ? (
+        <CategoryDirectory
+          program={category.program}
+          groupSlug={category.slug}
+        />
+      ) : lessons.length > 0 ? (
+        <PublishedCourseDetails category={category} lessons={lessons} />
+      ) : (
+        <div className="category-empty">
+          <h2>{t("lessonsPending")}</h2>
+          <p>{t("emptyDescription")}</p>
+          <a href={educationPath(category.program)}>
+            {t("backProgram", { program: category.program })}
+            <Arrow />
+          </a>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function PublishedCourseDetails({
+  category,
+  lessons,
+}: {
+  category: EducationCategory;
+  lessons: Lesson[];
+}) {
   const { locale, t } = useLocale();
+  const courseId = `${category.program.toLowerCase()}/${category.slug}`;
   const curriculum =
     curricula[`${category.program}/${category.slug}`]?.[locale];
   const outcomes =
     curriculum?.outcomes ?? lessons.map((lesson) => lesson.summary);
   return (
-    <article className="category-overview">
-      <h1>{category.title}</h1>
-      <p className="education-lead">{category.description}</p>
-      <CourseProgress
-        courseId={`${category.program.toLowerCase()}/${category.slug}`}
-      />
+    <>
+      <CourseProgress courseId={courseId} />
+      <NextAchievement courseId={courseId} />
       <section className="course-outcomes" aria-labelledby="outcomes-title">
         <div className="outcomes-heading">
           <h2 id="outcomes-title">{t("courseOutcomes")}</h2>
@@ -59,37 +93,26 @@ export function CategoryOverview({
           <p>{curriculum?.application ?? t("applicationDescription")}</p>
         </section>
       )}
-      {lessons.length > 0 ? (
-        <div className="course-start">
-          <div>
-            <strong>
-              {t(
-                lessons.length === 1
-                  ? "courseLessonCountOne"
-                  : "courseLessonCount",
-                { number: lessons.length },
-              )}
-            </strong>
-            <p>{t("courseNavigationHint")}</p>
-          </div>
-          <a
-            className="primary-button"
-            href={educationPath(category.program, category.slug, lessons[0].id)}
-          >
-            {t("courseStart")}
-            <Arrow />
-          </a>
+      <div className="course-start">
+        <div>
+          <strong>
+            {t(
+              lessons.length === 1
+                ? "courseLessonCountOne"
+                : "courseLessonCount",
+              { number: lessons.length },
+            )}
+          </strong>
+          <p>{t("courseNavigationHint")}</p>
         </div>
-      ) : (
-        <div className="category-empty">
-          <h2>{t("lessonsPending")}</h2>
-          <p>{t("emptyDescription")}</p>
-          <a href={educationPath(category.program)}>
-            {t("backProgram", { program: category.program })}
-            <Arrow />
-          </a>
-        </div>
-      )}
-    </article>
+        <a
+          className="primary-button"
+          href={educationPath(category.program, category.slug, lessons[0].id)}
+        >
+          {t("courseStart")}
+          <Arrow />
+        </a>
+      </div>
+    </>
   );
 }

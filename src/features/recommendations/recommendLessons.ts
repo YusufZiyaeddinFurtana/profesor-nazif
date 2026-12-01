@@ -16,6 +16,7 @@ const areasByCategory: Record<string, FocusArea> = {
   "business-management": "business",
   scouting: "business",
   fundraising: "business",
+  outreach: "business",
   sustainability: "business",
   leadership: "business",
   first: "business",

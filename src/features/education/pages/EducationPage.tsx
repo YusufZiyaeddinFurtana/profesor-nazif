@@ -10,7 +10,11 @@ import { LessonContent } from "../../lessons/components/LessonContent";
 import { EducationSidebar } from "../components/EducationSidebar";
 import { CategoryOverview } from "../components/CategoryOverview";
 import { ProgramOverview } from "../components/ProgramOverview";
-import { findCategory, lessonsInCategory } from "../data/categories";
+import {
+  findCategory,
+  isPublishedLesson,
+  lessonsInCategory,
+} from "../data/categories";
 import { educationPath } from "../../../app/routes";
 
 export function EducationPage({
@@ -31,9 +35,9 @@ export function EducationPage({
     ? localizeCategory(sourceCategory, locale)
     : undefined;
   const categoryLessons = category
-    ? lessonsInCategory(lessons, category).map((item) =>
-        localizeLesson(item, locale),
-      )
+    ? lessonsInCategory(lessons, category)
+        .filter((item) => isPublishedLesson(item) || item.id === lessonId)
+        .map((item) => localizeLesson(item, locale))
     : [];
   const lesson = lessonId
     ? categoryLessons.find((item) => item.id === lessonId)

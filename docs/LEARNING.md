@@ -5,8 +5,8 @@
 1. Öğrenci giriş yapar; kurs açıklamaları ve Nazif açılışı girişsiz de görülebilir.
 2. Yayınlanmış ders YouTube oynatıcısıyla kara tahta içinde açılır.
 3. Oynatma aralıkları 5 saniyelik aralıklarla Supabase'e kaydedilir. İzlenen aralıkların birleşimi tutulur: yeniden izleme aynı saniyeyi tekrar saymaz, ileri sarmak boşluğu doldurmaz. %95 kapsama videoyu tamamlar; kurs yüzdesi gerçek sürelerle ağırlıklıdır.
-4. Öğrenci alıştırma PDF'sini indirir; kendi beyanıyla tamamlandı olarak işaretler. Cevap yükleme veya puanlama yoktur.
-5. Kursun bütün videoları ve alıştırmaları bitince tek `course_completions` kaydı oluşur. Ekip sertifikayı manuel hazırlayıp gönderir.
+4. Öğrenci dersin kısa soru, blok sıralama, yazılı teslim veya notebook alıştırmasını tamamlar. Kısa soru ve blok sonuçları anında görünür. Yazı ve notebook değerlendirmesi sonuçlanana kadar teslim incelemede kalır.
+5. Bir ders hem izleme hem başarılı alıştırma koşuluyla tamamlanır. Görevler, yeni eğitim serisinin geçerli derslerinden hesaplanır. Kazanılan rozetler Hesabım’daki Rozet Defteri’ne eklenir. Kurs tamamlama kaydı ekip için bir kez oluşur.
 
 Bu takip bir sınav/kimlik doğrulama mekanizması değildir; istemci oynatma verisini bildirir. Ani sekme kapanmasında henüz gönderilmeyen son birkaç saniye kaybolabilir. Başka cihazda yenileme kaydedilmiş ilerlemeyi getirir; anlık cihazlar arası senkronizasyon yoktur.
 
@@ -17,7 +17,7 @@ Bu takip bir sınav/kimlik doğrulama mekanizması değildir; istemci oynatma ve
 | `features/learning/LearningProvider.tsx`             | Oturuma göre kaynakları ve kişisel ilerlemeyi yükleme; hesap değişiminde eski veriyi gizleme |
 | `features/learning/learningService.ts`               | Supabase tabloları, iki ilerleme RPC'si ve süreli PDF indirme URL'si                         |
 | `features/learning/components/TrackedVideo.tsx`      | YouTube API, gerçek izleme aralıkları, kayıt kuyruğu, hata ve yeniden deneme                 |
-| `features/learning/components/LessonExercise.tsx`    | PDF indirme ve öğrenci beyanı                                                                |
+| `features/learning/components/LessonExercise.tsx`    | Alıştırma, teslim ve değerlendirme sonucu                                                                |
 | `features/learning/components/CourseProgress.tsx`    | Kurs yüzdesi ve sertifika talebinin görünmesi                                                |
 | `features/lessons/components/LessonVideo.tsx`        | Kara tahta çerçevesi, yayınlanmış oynatıcı veya gerçek hazırlık durumu                       |
 | `features/education/components/EducationSidebar.tsx` | Kaydedilmiş ders durumları                                                                   |
@@ -36,9 +36,9 @@ Anonim kullanıcılar materyal veya ilerleme okuyamaz. Öğrenciler yalnızca ke
 
 ### Gerçek dersi yayınlama
 
-İlk kurulum mevcut 9 örnek dersin kimliklerini ve 18 kursun üyeliklerini oluşturur. Hepsi **taslaktır**; gerçek video/PDF olmadan yayınlanmaz.
+İlk kurulum mevcut 9 örnek dersin kimliklerini ve 18 kursun üyeliklerini oluşturur. Hepsi **taslaktır**; gerçek video ve alıştırma hazır olana kadar taslak kalırlar.
 
-Normal içerik ekleme akışı artık `/admin` panelidir: program/kategori, başlık/açıklama, YouTube bağlantısı, gerçek video süresi ve PDF seçilir; **Yayımla** ile ders görünür hale gelir. SQL Editor veya TS dosyası düzenlemek gerekmez. İlk admin ataması ve adımlar: [Admin rehberi](ADMIN.md).
+Normal içerik ekleme akışı artık `/admin` panelidir: program/kategori, başlık/açıklama, YouTube bağlantısı, gerçek video süresi ve alıştırma seçilir; **Yayımla** ile ders görünür hale gelir. SQL Editor veya TS dosyası düzenlemek gerekmez. İlk admin ataması ve adımlar: [Admin rehberi](ADMIN.md).
 
 Yayımlanmamış dersler zorunlu kurs ilerlemesine dahil edilmez. Daha önce kazanılmış tamamlama kayıtları içerik güncellemesiyle silinmez. Bir kere yayımlanmış videonun kimliği/süresi değiştirilmez; farklı içerik için yeni ders oluşturulur.
 

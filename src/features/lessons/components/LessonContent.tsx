@@ -7,6 +7,8 @@ import { useLearning } from "../../learning/LearningProvider";
 import { LessonExercise } from "../../learning/components/LessonExercise";
 import { AuthAvailability } from "../../auth/components/AuthAvailability";
 import { loginPath } from "../../auth/authHelpers";
+import { useAchievements } from "../../achievements/AchievementProvider";
+import { NextAchievement } from "../../achievements/NextAchievement";
 import { CourseProgress } from "../../learning/components/CourseProgress";
 
 export function LessonContent({
@@ -19,6 +21,7 @@ export function LessonContent({
   const { t } = useLocale();
   const { session } = useAuth();
   const learning = useLearning();
+  const achievements = useAchievements();
   return (
     <article className="lesson-content">
       <header className="lesson-heading">
@@ -35,13 +38,19 @@ export function LessonContent({
             />
             {learning.status === "ready" && (
               <LessonExercise
-                key={lesson.id}
+                key={`${session.user.id}/${lesson.id}`}
+                lessonId={lesson.id}
+                onSaved={() => {
+                  achievements.retry();
+                  void learning.refreshLesson(lesson.id).catch(() => {});
+                }}
                 material={learning.materials.find(
                   (m) => m.lesson_id === lesson.id,
                 )}
               />
             )}
             <CourseProgress courseId={courseId} />
+            <NextAchievement courseId={courseId} />
           </>
         ) : (
           <div className="learning-gate">

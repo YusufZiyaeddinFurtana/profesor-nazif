@@ -1,13 +1,16 @@
 import { programs } from "../../catalog/types";
 import { LessonStatusIcon } from "./LessonStatusIcon";
-import { localizeCategory } from "../../../i18n/content/categories";
+import {
+  localizeCategory,
+  localizeGroup,
+} from "../../../i18n/content/categories";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import type { CatalogState } from "../../catalog/CatalogProvider";
 import { useNavigation } from "../../../app/Navigation";
 import { educationPath } from "../../../app/routes";
 import type { Lesson, Program } from "../../catalog/types";
 import type { EducationCategory } from "../types";
-import { categories } from "../data/categories";
+import { getProgramCategorySections, isPublishedLesson } from "../data/categories";
 import { useLearning } from "../../learning/LearningProvider";
 import { lessonState } from "../../learning/types";
 
@@ -27,6 +30,16 @@ export function EducationSidebar({
   const { locale, t } = useLocale();
   const { navigate } = useNavigation();
   const learning = useLearning();
+  const sections = getProgramCategorySections(program).map(
+    ({ group, categories }) => ({
+      group: group ? localizeGroup(group, locale) : undefined,
+      categories: categories.map((item) => localizeCategory(item, locale)),
+    }),
+  );
+  const selectedSlug =
+    sections
+      .flatMap(({ categories }) => categories)
+      .find((item) => item.slug === category?.slug)?.slug ?? "";
   return (
     <aside className="education-sidebar" aria-label={t("educationNav")}>
       <nav className="education-programs" aria-label={t("programSelect")}>
@@ -43,42 +56,48 @@ export function EducationSidebar({
       <label className="category-select">
         <span>{t("field")}</span>
         <select
-          value={category?.slug ?? ""}
+          value={selectedSlug}
           onChange={(event) =>
             navigate(educationPath(program, event.target.value || undefined))
           }
         >
           <option value="">{t("allFields", { program })}</option>
-          {categories
-            .filter((item) => item.program === program)
-            .map((item) => localizeCategory(item, locale))
-            .map((item) => (
+          {sections.map(({ group, categories }) => {
+            const options = categories.map((item) => (
               <option key={item.slug} value={item.slug}>
                 {item.title}
               </option>
-            ))}
+            ));
+            return group ? (
+              <optgroup key={group.id} label={group.title}>
+                {options}
+              </optgroup>
+            ) : options;
+          })}
         </select>
       </label>
-      {category ? (
+      {category && (!category.isGroup || activeLessonId) ? (
         <>
-          <a
-            className="sidebar-overview"
-            href={educationPath(program, category.slug)}
-            aria-current={!activeLessonId ? "page" : undefined}
-          >
-            {t("aboutCategory", { category: category.title })}
-          </a>
-          <h2 className="sidebar-title">
-            {t("lessons")} <span>{lessons.length}</span>
-          </h2>
+          {(lessons.length > 0 || activeLessonId) && (
+            <a
+              className="sidebar-overview"
+              href={educationPath(program, category.slug)}
+              aria-current={!activeLessonId ? "page" : undefined}
+            >
+              {t("aboutCategory", { category: category.title })}
+            </a>
+          )}
           {status !== "ready" ? (
             <p className="sidebar-empty">
               {t(
                 status === "loading" ? "lessonListLoading" : "lessonListError",
               )}
             </p>
-          ) : lessons.length ? (
+          ) : lessons.length > 0 ? (
             <nav aria-label={t("lessonMenu")}>
+              <h2 className="sidebar-title">
+                {t("lessons")} <span>{lessons.length}</span>
+              </h2>
               <ol className="sidebar-lessons">
                 {lessons.map((lesson, index) => (
                   <li key={lesson.id}>
@@ -95,7 +114,7 @@ export function EducationSidebar({
                         {lesson.title}
                         <small>
                           {t(
-                            lesson.videoAvailable ||
+                            isPublishedLesson(lesson) ||
                               learning.materials.some(
                                 (m) => m.lesson_id === lesson.id,
                               )
@@ -139,23 +158,26 @@ export function EducationSidebar({
                 ))}
               </ol>
             </nav>
-          ) : (
-            <p className="sidebar-empty">{t("noLessons")}</p>
-          )}
+          ) : null}
         </>
       ) : (
         <nav
           className="sidebar-categories"
           aria-label={t("programFields", { program })}
         >
-          {categories
-            .filter((item) => item.program === program)
-            .map((item) => localizeCategory(item, locale))
-            .map((item) => (
+          {sections.map(({ group, categories }) => {
+            const links = categories.map((item) => (
               <a href={educationPath(program, item.slug)} key={item.slug}>
                 {item.title}
               </a>
-            ))}
+            ));
+            return group ? (
+              <div className="sidebar-category-group" key={group.id}>
+                <h2>{group.title}</h2>
+                {links}
+              </div>
+            ) : links;
+          })}
         </nav>
       )}
     </aside>

@@ -4,10 +4,11 @@ import { useNavigation } from "../../app/Navigation";
 import type { Program } from "../../features/catalog/types";
 import { useLocale } from "../../i18n/LocaleProvider";
 import { LanguageSwitcher } from "../../i18n/LanguageSwitcher";
-import { localizeCategory } from "../../i18n/content/categories";
-import { categories } from "../../features/education/data/categories";
+import { achievementCopy } from "../../features/achievements/copy";
+import { localizeCategory, localizeGroup } from "../../i18n/content/categories";
+import { getProgramCategorySections } from "../../features/education/data/categories";
 import { programs } from "../../features/catalog/types";
-import { educationPath } from "../../app/routes";
+import { educationPath, tasksPath } from "../../app/routes";
 import { Arrow } from "../ui/Arrow";
 import { BrandLogo } from "../branding/BrandLogo";
 import { ThemeToggle } from "../../theme/ThemeToggle";
@@ -17,6 +18,7 @@ export function Header() {
   const [openProgram, setOpenProgram] = useState<Program | null>(null);
   const header = useRef<HTMLElement>(null);
   const { location } = useNavigation();
+  const onTasksPage = location.pathname.split("/")[1] === "gorevler";
   useEffect(() => {
     setMenuOpen(false);
     setOpenProgram(null);
@@ -128,18 +130,38 @@ export function Header() {
                 className="dropdown-panel"
                 id={`nav-${program.toLowerCase()}`}
               >
-                {categories
-                  .filter((c) => c.program === program)
-                  .map((c) => localizeCategory(c, locale))
-                  .map((c) => (
-                    <a href={educationPath(program, c.slug)} key={c.slug}>
-                      {c.title}
+                {getProgramCategorySections(program).map(({ group, categories }) =>
+                  group ? (
+                    <div className="nav-category-group" key={group.id}>
+                      <a
+                        className="nav-category-heading"
+                        href={educationPath(program, group.categorySlug)}
+                      >
+                        {localizeGroup(group, locale).title}
+                      </a>
+                      {categories.map((category) => (
+                        <a href={educationPath(program, category.slug)} key={category.slug}>
+                          {localizeCategory(category, locale).title}
+                        </a>
+                      ))}
+                    </div>
+                  ) : categories.map((category) => (
+                    <a href={educationPath(program, category.slug)} key={category.slug}>
+                      {localizeCategory(category, locale).title}
                     </a>
-                  ))}
+                  )),
+                )}
               </div>
             )}
           </div>
         ))}
+        <a
+          className="achievement-nav-link"
+          href={tasksPath()}
+          aria-current={onTasksPage ? "page" : undefined}
+        >
+          {achievementCopy(locale).tasks}
+        </a>
       </nav>
       <div className="header-preferences">
         <LanguageSwitcher />
