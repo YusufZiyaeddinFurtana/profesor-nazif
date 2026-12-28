@@ -1,6 +1,6 @@
 # Profesör Nazif
 
-React + TypeScript + Vite ile eğitim sitesi. FRC/FTC/FLL alanları kendi sayfalarında açılır; her alanın sol menüsünden ders seçilir.
+React + TypeScript + Vite ile eğitim sitesi. FRC, FTC, FLL ve FIRST alanları kendi sayfalarında açılır; her alanın sol menüsünden ders seçilir.
 
 ## Çalıştırma
 
@@ -20,7 +20,8 @@ npm run preview  # Derlenmiş siteyi yerelde açma
 ## Sayfalar
 
 - `/`: ana sayfa ve eğitim alanlarına giriş.
-- `/egitimler/frc`, `/egitimler/ftc` ve `/egitimler/fll`: programın tüm alanları.
+- `/egitimler/frc`, `/egitimler/ftc`, `/egitimler/fll` ve `/egitimler/first`: programın tüm alanları.
+- `/egitimler/first/giris` ortak FIRST’e Giriş alanını açar. Eski `/egitimler/frc/first` adresi ayrı kalır.
 - `/egitmenler` ve `/egitmenler/:id`: eğitmen listesi ve profil sayfası.
 - `/ozel-ders`: bilgi, program, konu ve uygun saat seçimi akışı.
 - `/egitimler/frc/programming`: alan açıklaması ve solda ders menüsü.

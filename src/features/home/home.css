@@ -151,12 +151,23 @@
 }
 .program-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 22px;
+}
+@media (width > 1000px) {
+  .program-panel {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
 }
 .program-heading {
-  padding: 30px 32px 28px;
-  min-height: 200px;
+  padding: 28px clamp(17px, 1.8vw, 26px);
+  min-height: 195px;
+}
+.program-panel--first .program-heading {
+  background: #35556b;
+  color: #fff8e7;
 }
 .program-panel--frc .program-heading {
   background: #2b5540;
@@ -169,13 +180,13 @@
 
 .program-heading h3 {
   font:
-    700 72px/1 Kalam,
+    700 clamp(44px, 4.5vw, 62px)/1 Kalam,
     cursive;
   margin: 5px 0;
 }
 .program-heading p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   max-width: 40ch;
 }
@@ -462,15 +473,8 @@
 }
 
 @media (max-width: 560px) {
-  .program-heading {
-    padding: 25px;
-    min-height: 175px;
-  }
-}
-
-@media (max-width: 560px) {
   .program-heading h3 {
-    font-size: 61px;
+    font-size: clamp(46px, 15.5vw, 61px);
   }
 }
 
@@ -629,13 +633,6 @@
 .program-groups {
   padding-inline: 18px;
 }
-.program-heading {
-  padding: 28px 26px;
-  min-height: 195px;
-}
-.program-heading p {
-  font-size: 15px;
-}
 .instructor-preview {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -664,6 +661,7 @@
 @media (max-width: 1000px) {
   .program-grid {
     grid-template-columns: 1fr;
+    row-gap: 22px;
   }
   .program-panel {
     display: grid;

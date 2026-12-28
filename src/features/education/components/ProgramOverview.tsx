@@ -1,6 +1,7 @@
 import {
   localizeCategory,
   localizeGroup,
+  programMessages,
 } from "../../../i18n/content/categories";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import type { Program } from "../../catalog/types";
@@ -18,15 +19,7 @@ export function ProgramOverview({ program }: { program: Program }) {
   return (
     <article className="program-overview">
       <h1>{t("programCourses", { program })}</h1>
-      <p className="education-lead">
-        {t(
-          program === "FRC"
-            ? "frcDescription"
-            : program === "FTC"
-              ? "ftcDescription"
-              : "fllDescription",
-        )}
-      </p>
+      <p className="education-lead">{t(programMessages[program].description)}</p>
       <CategoryDirectory program={program} />
     </article>
   );

@@ -1,4 +1,4 @@
-import type { Program } from "../features/catalog/types";
+import { programs, type Program } from "../features/catalog/types.ts";
 import type { AchievementId } from "../features/achievements/copy";
 
 type Route =
@@ -83,14 +83,7 @@ export function resolveRoute(pathname: string): Route {
     return { kind: "legacy-lesson", lessonId: parts[1] };
   if (parts[0] !== "egitimler" || parts.length < 2 || parts.length > 4)
     return { kind: "not-found" };
-  const program =
-    parts[1] === "frc"
-      ? "FRC"
-      : parts[1] === "ftc"
-        ? "FTC"
-        : parts[1] === "fll"
-          ? "FLL"
-          : undefined;
+  const program = programs.find((item) => item.toLowerCase() === parts[1]);
   if (!program) return { kind: "not-found" };
   return {
     kind: "education",

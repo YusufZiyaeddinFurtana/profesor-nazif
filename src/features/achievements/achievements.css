@@ -442,17 +442,6 @@
   color: var(--auth-error);
 }
 
-@media (1200px < width < 1380px) {
-  .site-header:has(.achievement-nav-link),
-  .site-header nav:has(.achievement-nav-link) {
-    gap: 16px;
-  }
-
-  .site-header:has(.achievement-nav-link) .brand-lockup {
-    width: clamp(205px, 19vw, 260px);
-  }
-}
-
 @media (max-width: 700px) {
   .achievement-task {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

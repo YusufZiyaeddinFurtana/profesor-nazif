@@ -208,7 +208,7 @@
 }
 .account-programs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
 }
 .account-programs a {
@@ -243,6 +243,11 @@
 :lang(zh) :is(.auth-introduction h1, .account-page h1, .auth-artwork > span) {
   font-family: var(--chinese-hand);
   letter-spacing: 0;
+}
+@media (max-width: 1000px) {
+  .account-programs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 780px) {
   .auth-page {

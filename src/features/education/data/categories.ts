@@ -63,6 +63,14 @@ const individualCourseLinks: CourseGroup[] = [
     title: "Proje",
     description: "Bir problemi keşfetme, fikir geliştirme ve çözümü sunma.",
   },
+  {
+    id: "first-giris",
+    categorySlug: "giris",
+    program: "FIRST",
+    title: "FIRST’e Giriş",
+    description:
+      "FRC, FTC ve FLL arasındaki farklar ve takımların paylaştığı değerler.",
+  },
 ];
 
 const frcGroups = [

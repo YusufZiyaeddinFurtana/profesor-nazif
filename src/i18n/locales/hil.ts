@@ -18,12 +18,12 @@ export const messages: Messages = {
   skip: "Laktawan pakadto sa sulod",
   homeTitle: "Profesör Nazif — Magtuon. Tilawi. Gamita sa imo grupo.",
   metaDescription:
-    "Usisaa ang FRC, FTC kag FLL upod kay Propesor Nazif. Magtuon sa bidyo, magpraktis kag gamita sa imo grupo.",
+    "Kilalaha ang FIRST kag usisaa ang FRC, FTC kag FLL upod kay Propesor Nazif. Magtuon sa bidyo, magpraktis kag gamita sa imo grupo.",
   heroStart: "Magtuon.",
   heroAccent: "Tilawi.",
   heroEnd: "Gamita sa imo grupo.",
   heroDescription:
-    "Usisaa ang FRC, FTC kag FLL upod kay Propesor Nazif. Magtuon sa bidyo, magpraktis kag gamita sa imo grupo.",
+    "Kilalaha ang FIRST kag usisaa ang FRC, FTC kag FLL upod kay Propesor Nazif. Magtuon sa bidyo, magpraktis kag gamita sa imo grupo.",
   explore: "Usisaa ang mga kurso",
   how: "Paano ini nagapanghikot?",
   heroVisual: "Upod kay Propesor Nazif",
@@ -31,10 +31,13 @@ export const messages: Messages = {
   chalkAnimated:
     "Pasiuna sa tisa gamit ang orihinal nga drowing ni Propesor Nazif",
   chalkStatic: "Orihinal nga drowing sa tisa ni Propesor Nazif nga nagakaway",
-  categoriesStart: "Tanan nga FIRST",
-  categoriesEnd: "nga programa.",
+  categoriesStart: "Mga kurso",
+  categoriesEnd: "sa FIRST.",
   categoriesDescription:
-    "FRC, FTC ukon FLL: pilia ang imo programa kag magsugod sa larang nga interesado ka.",
+    "Kilalaha ang FIRST ukon magdiretso sa mga kurso sang FRC, FTC ukon FLL.",
+  firstShort: "Kilalaha ang kultura nga ginaambit sang mga grupo sa tatlo ka programa.",
+  firstDescription:
+    "Paano nagabuligay ang mga grupo sa FIRST? Ipaanggid ang mga programa kag tan-awa kon paano sila nagabuligay samtang nagakumpetensya.",
   frcShort:
     "Halin sa robot sa hampangan pakadto sa padayon nga pag-uswag sang grupo.",
   fllShort: "Himuon ang ideya nga robot, proyekto kag pagbinuligay.",

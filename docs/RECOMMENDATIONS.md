@@ -2,7 +2,7 @@
 
 ## Öğrenci akışı
 
-Kayıt `/kayit` sayfasında üç adımdır: programlar → ilgi alanları → hesap bilgileri. FRC, FTC ve FLL birlikte seçilebilir. Mühendislik ve Business Management birlikte seçilebilir. Kararsız öğrenciler tercihleri atlayabilir; hesap bilgileri yalnızca son adımda gönderilir. Şifreler adımlar arasında tarayıcı depolamasına yazılmaz.
+Kayıt `/kayit` sayfasında üç adımdır: programlar → ilgi alanları → hesap bilgileri. FRC, FTC, FLL ve FIRST birlikte seçilebilir. Mühendislik ve Business Management birlikte seçilebilir. Kararsız öğrenciler tercihleri atlayabilir; hesap bilgileri yalnızca son adımda gönderilir. Şifreler adımlar arasında tarayıcı depolamasına yazılmaz.
 
 Kayıt tercihlerinin Supabase Auth metadata'sına gönderilmesinin nedeni, henüz e-posta doğrulaması yapılmadan oturum olmamasıdır. `handle_new_student` trigger'ı desteklenen değerleri süzüp `profiles` tablosuna kaydeder. Öneriler için asıl kaynak bu tablodur; sonradan değiştirilen tercihler metadata'dan geri yüklenmez.
 
@@ -27,7 +27,7 @@ Oturum açmış öğrenciler `/hesabim` ve ana sayfada önerileri görür. `/ilg
 Bu sürüm, öğrencinin açıkça seçtiği ilgi alanlarıyla mevcut kataloğu eşleştirir. İzleme geçmişi, beceri seviyesi veya yapay zekâ tahmini kullanmaz.
 
 1. Program seçildiyse sadece o programların dersleri alınır.
-2. Alan seçildiyse sadece o alanların dersleri alınır. Kategori eşlemesi çevrilmiş başlıklarla değil sabit route slug'larıyla yapılır. FLL robot yapımı/programlama mühendislik; özdeğerler/proje takım ve proje yönetimi alanındadır.
+2. Alan seçildiyse sadece o alanların dersleri alınır. Kategori eşlemesi çevrilmiş başlıklarla değil sabit route slug'larıyla yapılır. FLL Robot Yapımı ve Programlama mühendislik alanındadır. FLL Özdeğerler, FLL Proje ve FIRST’e Giriş takım ve proje yönetimi alanındadır.
 3. Geçerli kategori bağlantısı olmayan dersler ve yinelenen kimlikler elenir.
 4. Video adresi olan dersler önce değerlendirilir. Seçilen program/alan çiftlerine yer açılır; uzun bir FRC listesi FLL veya Business Management seçimlerini gizlemez. Ardından kategori çeşitliliği için bir kategoriden ikinci ders gelmeden diğer uygun kategoriler gösterilir.
 5. En fazla dört ders gösterilir. Uygun ders yoksa başka programın dersiyle doldurulmaz. İçeriği olmayan programlar açıkça belirtilir; videosu olmayan dersler “İçerik hazırlanıyor” olarak gösterilir.

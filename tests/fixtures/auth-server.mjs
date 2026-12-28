@@ -1,7 +1,7 @@
 // Local browser fixture only. Never deploy this server or import it from src/.
 import { createServer } from "node:http";
 import { lessons } from "../../src/features/catalog/data/mockLessons.ts";
-import { getCategoryForLesson } from "../../src/features/education/data/categories.ts";
+import { findCategory, getCategoryForLesson } from "../../src/features/education/data/categories.ts";
 let adminEnabled = true;
 let adminRows = lessons.map((lesson, index) => ({
   ...lesson,
@@ -113,8 +113,10 @@ const server = createServer(async (req, res) => {
   if (url.pathname === "/rest/v1/rpc/admin_save_lesson") {
     if (!adminEnabled) return reply(403, { code: "42501" });
     if (saveFails) return reply(503, { message: "Fixture save failure" });
-    const input = body.p_input,
-      category = getCategoryForLesson(lessons[5]);
+    const input = body.p_input;
+    const [program, slug] = input.courseId.split("/");
+    const category = findCategory(program.toUpperCase(), slug);
+    if (!category) return reply(400, { code: "22023" });
     const old = adminRows.find((row) => row.id === input.id);
     if (old && input.expectedUpdatedAt !== old.updated_at)
       return reply(409, { code: "40001" });
@@ -122,9 +124,9 @@ const server = createServer(async (req, res) => {
       ...old,
       id: input.id,
       course_id: input.courseId,
-      program: input.courseId.split("/")[0].toUpperCase(),
+      program: category.program,
       lesson_group: category.group,
-      topic: category.title,
+      topic: category.topic ?? category.title,
       title: input.title,
       summary: input.summary,
       long_description: input.longDescription,

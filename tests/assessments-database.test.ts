@@ -115,6 +115,22 @@ test("verified assessments and video are both required for persistent, private a
     const nextAttempt = await submit("notebook-new", notebook);
     assert.equal(nextAttempt.status, "pending");
     assert.notEqual(nextAttempt.id, notebookAttempt.id);
+
+    await actAs(admin);
+    await publish("first-intro", "first/giris", quiz);
+    await actAs(other);
+    const intro = await db.query(
+      "select program, lesson_group, topic from public.lesson_catalog where id='first-intro'",
+    );
+    assert.deepEqual(intro.rows, [
+      { program: "FIRST", lesson_group: "FIRST’e Giriş", topic: "FIRST’e Giriş" },
+    ]);
+    await watch("first-intro");
+    await submit("first-intro", Array(5).fill("correct"));
+    assert.deepEqual(
+      (await tasks()).filter((task) => task.award).map((task) => task.id),
+      ["B01", "B04"],
+    );
   } finally {
     await db.close();
   }

@@ -82,3 +82,22 @@ test("the Nazif brand name stays consistent in every language", () => {
   for (const dictionary of Object.values(dictionaries))
     assert.equal(dictionary.brand, "Profesör Nazif");
 });
+
+test("FIRST has its own directory, lesson links and catalog, separate from legacy FRC", () => {
+  assert.deepEqual(resolveRoute("/egitimler/first"), {
+    kind: "education", program: "FIRST", categorySlug: undefined, lessonId: undefined,
+  });
+  const intro = findCategory("FIRST", "giris")!;
+  assert.ok(categories.includes(intro));
+  assert.ok(courseGroups.some((g) => g.program === "FIRST" && g.categorySlug === intro.slug));
+  const [lesson] = parseLessons([
+    { ...lessons[0], id: "intro", program: "FIRST", group: intro.group, topic: intro.title },
+  ]);
+  assert.deepEqual(resolveRoute(educationPath(lesson.program, intro.slug, lesson.id)), {
+    kind: "education", program: "FIRST", categorySlug: "giris", lessonId: "intro",
+  });
+  const legacy = findCategory("FRC", "first")!;
+  assert.deepEqual(lessonsInCategory([...lessons, lesson], intro), [lesson]);
+  assert.deepEqual(lessonsInCategory([lesson], legacy), []);
+  assert.deepEqual(lessonsInCategory(lessons, intro), []);
+});

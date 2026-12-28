@@ -20,15 +20,15 @@
 }
 .education-programs {
   display: flex;
-  gap: 8px;
+  gap: 5px;
   margin-bottom: 24px;
 }
 .education-programs a {
-  flex: 1;
+  flex: 1 0 auto;
   text-align: center;
   font-size: 13px;
   font-weight: 800;
-  padding: 9px 12px;
+  padding: 9px 5px;
   border: 1px solid var(--line);
   border-radius: 5px;
 }

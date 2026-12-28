@@ -27,7 +27,7 @@ Sonraki yazma/yükleme isteği hemen engellenir; panel de sayfa yenileme veya od
 ## Ders eklemek
 
 1. `/admin` → **Yeni ders**.
-2. **Program ve kategori** seç: örneğin **FLL / Programlama**.
+2. **Program ve kategori** alanını seç. Tüm programları ilgilendiren dersler için **FIRST / FIRST’e Giriş** (`first/giris`) alanını kullan. Bu alanı kullanmadan önce `add_first_education` veritabanı güncellemesini uygula.
 3. Başlık, kısa açıklama ve ders içeriğini gir.
 4. YouTube paylaşım bağlantısını, `https://www.youtube.com/embed/...` adresini veya iframe kodunu yapıştır. Sistem yalnızca YouTube video kimliğini ayıklar; yapıştırdığın HTML'i çalıştırmaz.
 5. Gerçek video süresini `dakika:saniye` biçiminde gir. Örneğin 1 dakika 54 saniye için `1:54`. `saat:dakika:saniye` veya toplam saniye de kabul edilir. Bu değer izleme yüzdesinde kullanılır.

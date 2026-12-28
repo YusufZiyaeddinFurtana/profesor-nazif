@@ -1,3 +1,4 @@
+import { programMessages } from "../../../i18n/content/categories";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import { programs } from "../../catalog/types";
 import { focusAreas, toggleChoice, type LearningPreferences } from "../types";
@@ -42,15 +43,7 @@ export function InterestChoices({
                 />
                 <span>
                   <strong>{program}</strong>
-                  <span>
-                    {t(
-                      program === "FRC"
-                        ? "frcShort"
-                        : program === "FTC"
-                          ? "ftcShort"
-                          : "fllShort",
-                    )}
-                  </span>
+                  <span>{t(programMessages[program].short)}</span>
                 </span>
               </label>
             ))

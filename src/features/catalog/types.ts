@@ -1,5 +1,5 @@
 import type { Locale, LessonTranslation } from "../../i18n/types";
-export const programs = ["FRC", "FTC", "FLL"] as const;
+export const programs = ["FRC", "FTC", "FLL", "FIRST"] as const;
 export type Program = (typeof programs)[number];
 
 export type Lesson = {

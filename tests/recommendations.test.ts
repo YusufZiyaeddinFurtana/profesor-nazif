@@ -121,3 +121,16 @@ test("category variety precedes repeats; playable lessons lead their category an
     [],
   );
 });
+
+test("FIRST preferences wait for matching lessons and keep the new directory link", () => {
+  const preferences = normalizePreferences({ programs: ["FIRST", "FIRST"] });
+  assert.deepEqual(programsAwaitingLessons(lessons, preferences), ["FIRST"]);
+  const intro = {
+    ...lessons[0], program: "FIRST" as const, id: "intro",
+    group: "FIRST’e Giriş", topic: "FIRST’e Giriş",
+  };
+  const matches = recommendLessons([...lessons, intro], preferences);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].category.slug, "giris");
+  assert.equal(matches[0].lesson.id, "intro");
+});

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import { programs, type Program } from "../../catalog/types";
 import { categories } from "../../education/data/categories";
-import { localizeCategory } from "../../../i18n/content/categories";
+import { localizeCategory, programMessages } from "../../../i18n/content/categories";
 import { instructors } from "../../instructors/data/instructors";
 import { bookingCalendars } from "../bookingConfig";
 import { calendarTarget } from "../calendar";
@@ -117,15 +117,7 @@ export function BookingPage() {
                       }}
                     />
                     <span>{item}</span>
-                    <small>
-                      {t(
-                        item === "FRC"
-                          ? "frcShort"
-                          : item === "FTC"
-                            ? "ftcShort"
-                            : "fllShort",
-                      )}
-                    </small>
+                    <small>{t(programMessages[item].short)}</small>
                   </label>
                 ))}
               </fieldset>

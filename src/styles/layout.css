@@ -84,6 +84,9 @@
   border-radius: 4px;
   overflow-wrap: anywhere;
 }
+.dropdown-panel > a:only-child {
+  grid-column: 1 / -1;
+}
 .dropdown-panel a:hover {
   background: var(--hover);
 }
@@ -150,6 +153,16 @@
 .back-to-top:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* Keep the four program menus together above the mobile breakpoint. */
+@media (1200px < width < 1480px) {
+  .site-header,
+  .site-header nav {
+    gap: clamp(12px, 5vw - 48px, 24px);
+  }
+  .site-header .brand-lockup {
+    width: clamp(190px, 40vw - 290px, 278px);
+  }
 }
 @media (max-width: 1200px) {
   .site-header {

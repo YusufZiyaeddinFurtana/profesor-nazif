@@ -1,12 +1,24 @@
-import type { Locale } from "../types";
+import type { Locale, MessageKey } from "../types";
 import type {
   CourseGroup,
   EducationCategory,
 } from "../../features/education/types";
 import type { Program } from "../../features/catalog/types";
+
+export const programMessages = {
+  FRC: { short: "frcShort", description: "frcDescription" },
+  FTC: { short: "ftcShort", description: "ftcDescription" },
+  FLL: { short: "fllShort", description: "fllDescription" },
+  FIRST: { short: "firstShort", description: "firstDescription" },
+} as const satisfies Record<Program, { short: MessageKey; description: MessageKey }>;
+
 type Text = { title: string; description: string };
 const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
   en: {
+    "FIRST/giris": {
+      title: "Introduction to FIRST",
+      description: "How FRC, FTC and FLL differ and which values their teams share.",
+    },
     "FRC/engineering": {
       title: "Eng",
       description: "Robot electronics, programming and mechanical design.",
@@ -91,6 +103,10 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
     },
   },
   "zh-Hans": {
+    "FIRST/giris": {
+      title: "FIRST 入门",
+      description: "了解 FRC、FTC 和 FLL 的区别，以及各团队共同的价值观。",
+    },
     "FRC/engineering": {
       title: "工程",
       description: "机器人电子技术、编程与机械设计。",
@@ -161,6 +177,10 @@ const categories: Record<Exclude<Locale, "tr">, Record<string, Text>> = {
     },
   },
   hil: {
+    "FIRST/giris": {
+      title: "Pasiuna sa FIRST",
+      description: "Ang mga kinalain sang FRC, FTC kag FLL kag ang mga prinsipyo nga ginapaambit sang mga grupo.",
+    },
     "FRC/engineering": {
       title: "Inhenyeriya",
       description: "Elektronika sang robot, programming kag disenyo sang mekanismo.",

@@ -22,7 +22,7 @@ Admin yetkili hesapla `/admin` panelini kullanın. Kategori seçimi `program`, `
 
 ## Yeni kategori eklemek
 
-`features/education/data/categories.ts` kayıtlarına kararlı bir `slug`, program, başlık, açıklama ve eşleme bilgisi ekleyin. FRC başlıkları için topic kayıtları, FTC ve FLL için courseGroups kayıtları kullanılır. Ana sayfa grubu yeni kategoriye bağlanacaksa `categorySlug` değerini aynı yapın. Supabase `learning_courses` ve `private.admin_categories` eşlemesine de yeni kategori için migration ekleyin. Yeni sayfa dosyası kopyalamayın; bütün kategoriler `EducationPage` üzerinden render edilir.
+`features/education/data/categories.ts` kayıtlarına kararlı bir `slug`, program, başlık, açıklama ve eşleme bilgisi ekleyin. FRC başlıkları için topic kayıtları, FTC, FLL ve FIRST için courseGroups kayıtları kullanılır. Ana sayfa grubu yeni kategoriye bağlanacaksa `categorySlug` değerini aynı yapın. Supabase `learning_courses` ve `private.admin_categories` eşlemesine de yeni kategori için migration ekleyin. Yeni sayfa dosyası kopyalamayın; bütün kategoriler `EducationPage` üzerinden render edilir.
 
 Kategori slug'ını değiştirirseniz eski bağlantılar için ayrıca yönlendirme ekleyin. Güncel görünen başlıkları değiştirmek URL'yi değiştirmez.
 

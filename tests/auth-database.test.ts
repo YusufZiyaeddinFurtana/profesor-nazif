@@ -26,7 +26,7 @@ test("profile migration creates profiles and enforces user isolation and column 
       await db.exec(await readFile(new URL(name, migrations), "utf8"));
     }
     await db.exec(
-      `insert into auth.users values('${second}','{"full_name":"Second Student","interest_programs":["FTC","FRC","FTC","admin",null,{}],"focus_areas":["engineering","business","admin"]}');`,
+      `insert into auth.users values('${second}','{"full_name":"Second Student","interest_programs":["FTC","FRC","FTC","FIRST","admin",null,{}],"focus_areas":["engineering","business","admin"]}');`,
     );
     assert.equal(
       (await db.query("select * from public.profiles")).rows.length,
@@ -38,7 +38,7 @@ test("profile migration creates profiles and enforces user isolation and column 
     }>(
       `select interest_programs,focus_areas from public.profiles where id='${second}'`,
     );
-    assert.deepEqual(saved.rows[0].interest_programs, ["FRC", "FTC"]);
+    assert.deepEqual(saved.rows[0].interest_programs, ["FIRST", "FRC", "FTC"]);
     assert.deepEqual(saved.rows[0].focus_areas, ["business", "engineering"]);
     const existing = await db.query<{ interest_programs: string[] }>(
       `select interest_programs from public.profiles where id='${first}'`,
@@ -66,7 +66,7 @@ test("profile migration creates profiles and enforces user isolation and column 
     assert.equal(own.rows[0].id, first);
     await db.exec("update public.profiles set full_name='Updated Name'");
     await db.exec(
-      "update public.profiles set interest_programs=array['FLL'],focus_areas=array['engineering']",
+      "update public.profiles set interest_programs=array['FRC','FTC','FLL','FIRST'],focus_areas=array['engineering']",
     );
     assert.deepEqual(
       (
@@ -74,7 +74,7 @@ test("profile migration creates profiles and enforces user isolation and column 
           "select interest_programs from public.profiles",
         )
       ).rows[0].interest_programs,
-      ["FLL"],
+      ["FRC", "FTC", "FLL", "FIRST"],
     );
     await assert.rejects(
       db.exec("update public.profiles set interest_programs=array['ADMIN']"),

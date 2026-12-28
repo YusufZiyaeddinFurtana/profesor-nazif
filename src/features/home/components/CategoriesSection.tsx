@@ -1,4 +1,4 @@
-import { localizeGroup } from "../../../i18n/content/categories";
+import { localizeGroup, programMessages } from "../../../i18n/content/categories";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import { courseGroups } from "../../education/data/categories";
 import { programs } from "../../catalog/types";
@@ -33,15 +33,7 @@ export function CategoriesSection() {
                   <Arrow diagonal />
                 </a>
               </h3>
-              <p>
-                {t(
-                  program === "FRC"
-                    ? "frcShort"
-                    : program === "FTC"
-                      ? "ftcShort"
-                      : "fllShort",
-                )}
-              </p>
+              <p>{t(programMessages[program].short)}</p>
             </div>
             <div className="program-groups">
               {courseGroups
