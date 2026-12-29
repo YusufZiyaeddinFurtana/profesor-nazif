@@ -18,7 +18,7 @@ import {
 } from "../../interests/types";
 
 export function RegisterPage() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const { session, status } = useAuth();
   const { location, navigate } = useNavigation();
   const next = safeReturnPath(new URLSearchParams(location.search).get("next"));
@@ -60,7 +60,14 @@ export function RegisterPage() {
     }
     setBusy(true);
     try {
-      const data = await register(fullName, email, password, next, preferences);
+      const data = await register(
+        fullName,
+        email,
+        password,
+        next,
+        preferences,
+        locale,
+      );
       if (data.session) navigate(next, true);
       else {
         setAwaitingVerification(true);

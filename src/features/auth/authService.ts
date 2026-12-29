@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabase";
+import type { Locale } from "../../i18n/types";
 import {
   normalizePreferences,
   type LearningPreferences,
@@ -26,6 +27,7 @@ export async function register(
   password: string,
   next: string,
   preferences?: LearningPreferences,
+  locale: Locale = "tr",
 ) {
   const interests = normalizePreferences(preferences);
   const { data, error } = await client().auth.signUp({
@@ -36,6 +38,7 @@ export async function register(
         full_name: fullName.trim(),
         interest_programs: interests.programs,
         focus_areas: interests.focusAreas,
+        locale,
       },
       emailRedirectTo: callbackUrl(next),
     },

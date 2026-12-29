@@ -4,6 +4,7 @@ import {
   watchedInterval,
   lessonState,
   watchPercent,
+  isCertificateEligibleCourse,
 } from "../src/features/learning/types.ts";
 import { notificationHandler } from "../supabase/functions/certificate-notifications/handler.ts";
 test("watch tracking rejects seeks, long clock gaps and duplicate time", () => {
@@ -40,6 +41,10 @@ test("a lesson requires both video and exercise completion", () => {
     watchPercent({ ...progress, video_completed_at: null }, 100),
     95,
   );
+  assert.equal(isCertificateEligibleCourse("frc/programming"), true);
+  assert.equal(isCertificateEligibleCourse("ftc/mechanics"), true);
+  assert.equal(isCertificateEligibleCourse("fll/programlama"), false);
+  assert.equal(isCertificateEligibleCourse("FLL/proje"), false);
 });
 test("certificate worker requires server auth/config and never accepts a client recipient", async () => {
   let claims = 0,
@@ -50,6 +55,13 @@ test("certificate worker requires server auth/config and never accepts a client 
     claim: async () => {
       claims++;
       return [
+        {
+          id: "job-fll",
+          user_id: "student",
+          course_id: "fll/programlama",
+          course_title: "Programlama",
+          claim_token: "claim-fll",
+        },
         {
           id: "job",
           user_id: "student",

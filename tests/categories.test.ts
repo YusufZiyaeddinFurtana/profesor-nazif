@@ -9,6 +9,9 @@ import {
   lessonsInCategory,
 } from "../src/features/education/data/categories.ts";
 import { lessons } from "../src/features/catalog/data/mockLessons.ts";
+import { curricula } from "../src/features/education/data/curricula.ts";
+import { locales } from "../src/i18n/types.ts";
+import type { Program } from "../src/features/catalog/types.ts";
 
 test("each homepage group resolves to a category, and category URLs are unique", () => {
   const keys = categories.map((item) => `${item.program}/${item.slug}`);
@@ -68,4 +71,18 @@ test("programming separates FRC from FLL; business groups multiple related topic
     lessonsInCategory(lessons, findCategory("FRC", "scouting")!),
     [],
   );
+});
+test("draft curricula entries map to real non-group categories with complete copy", () => {
+  for (const [key, entry] of Object.entries(curricula)) {
+    const [program, slug] = key.split("/") as [Program, string];
+    const category = findCategory(program, slug);
+    assert.ok(category && !category.isGroup, `Invalid curriculum key: ${key}`);
+    for (const locale of locales) {
+      const localized = entry[locale];
+      if (!localized) continue;
+      assert.ok(localized.outcomes.length > 0, `${key}/${locale} outcomes empty`);
+      assert.ok(localized.outcomes.every((item) => item.trim().length > 0));
+      assert.ok(localized.application.trim().length > 0, `${key}/${locale} application empty`);
+    }
+  }
 });

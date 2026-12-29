@@ -12,6 +12,9 @@ export type LessonProgress = {
 };
 export type CourseCompletion = { course_id: string; completed_at: string };
 export type CourseMembership = { course_id: string; lesson_id: string };
+export function isCertificateEligibleCourse(courseId: string) {
+  return !courseId.toLowerCase().startsWith("fll/");
+}
 export function lessonState(progress?: LessonProgress) {
   if (progress?.video_completed_at && progress.exercise_completed_at)
     return "completed";

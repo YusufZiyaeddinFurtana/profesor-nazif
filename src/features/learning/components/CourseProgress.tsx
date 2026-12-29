@@ -1,6 +1,7 @@
 import { useLocale } from "../../../i18n/LocaleProvider";
 import { useAuth } from "../../auth/AuthProvider";
 import { useLearning } from "../LearningProvider";
+import { isCertificateEligibleCourse } from "../types";
 export function CourseProgress({ courseId }: { courseId: string }) {
   const { t } = useLocale();
   const { session } = useAuth();
@@ -56,7 +57,9 @@ export function CourseProgress({ courseId }: { courseId: string }) {
       {complete && (
         <div className="completion-notice" role="status">
           <h3>{t("courseCompleted")}</h3>
-          <p>{t("certificateQueued")}</p>
+          {isCertificateEligibleCourse(courseId) && (
+            <p>{t("certificateQueued")}</p>
+          )}
         </div>
       )}
     </section>

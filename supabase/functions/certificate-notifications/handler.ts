@@ -39,6 +39,7 @@ export function notificationHandler(d: Dependencies) {
     try {
       const jobs = await d.claim();
       for (const job of jobs) {
+        if (job.course_id.toLowerCase().startsWith("fll/")) continue;
         try {
           const student = await d.student(job.user_id);
           const response = await d.send("https://api.resend.com/emails", {

@@ -60,6 +60,8 @@ Sonrasında yetkili sunucu/Supabase Cron, function'a POST yapacak şekilde kurul
 
 Bildirimde öğrenci adı, e-postası, program/kurs ve talep kimliği bulunur. Sertifika otomatik üretilmez; ekip template üzerinden oluşturup öğrenciye yollar.
 
+24 Kasım 2026 kararı gereği FLL kursları için sertifika verilmez: FLL kurs tamamlama kayıtları öğrenci ilerlemesi ve görev/rozet hesaplamaları için tutulmaya devam eder, ancak `claim_certificate_notifications()` `program = 'FLL'` kurslarını atlar ve arayüz FLL kurslarında sertifika talebi mesajı göstermez.
+
 ## Doğrulama
 
 `npm test` ve `npm run build`. `learning-database.test.ts` bütün migration'ları PGlite üzerinde çalıştırır; kullanıcı ayrımı, anonim erişim, doğrudan yazım engeli, yayın kontrolü, tekrar izleme, tamamlanma şartları ve kuyruk lease'ini kontrol eder. `learning.test.ts` zaman atlamaları ve worker auth/config/gönderim hatalarını kontrol eder.

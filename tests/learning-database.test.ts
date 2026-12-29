@@ -155,6 +155,45 @@ test("learning RLS, unique watch coverage, exercises and certificate outbox work
         .rows.length,
       0,
     );
+    await db.exec(`reset role;
+      insert into storage.objects(bucket_id,name) values('lesson-exercises','fll-mindstorms.pdf');
+      update public.lesson_materials set youtube_video_id='abcdefghijk',video_duration_seconds=100,exercise_path='fll-mindstorms.pdf',is_published=true where lesson_id='fll-mindstorms';
+      update public.learning_courses set is_published=true where id='fll/programlama';
+      set role authenticated;
+      select set_config('request.jwt.claim.sub','${first}',false);`);
+    for (let from = 0; from < 95; from += 10)
+      await db.query("select public.record_lesson_watch($1,$2,$3)", [
+        "fll-mindstorms",
+        from,
+        Math.min(from + 10, 95),
+      ]);
+    await db.exec("select public.complete_lesson_exercise('fll-mindstorms')");
+    assert.deepEqual(
+      (
+        await db.query<{ course_id: string }>(
+          "select course_id from public.course_completions order by course_id",
+        )
+      ).rows.map((r) => r.course_id),
+      ["fll/programlama", "frc/programming"],
+    );
+    await db.exec("reset role;set role service_role;");
+    assert.equal(
+      (await db.query("select * from public.claim_certificate_notifications()"))
+        .rows.length,
+      0,
+    );
+    await db.exec(
+      "update public.course_completions set notification_sent_at=null,notification_claimed_until=null,notification_claim_token=null",
+    );
+    const claimed = (
+      await db.query<{ course_id: string }>(
+        "select course_id from public.claim_certificate_notifications()",
+      )
+    ).rows;
+    assert.deepEqual(
+      claimed.map((r) => r.course_id),
+      ["frc/programming"],
+    );
   } finally {
     await db.close();
   }

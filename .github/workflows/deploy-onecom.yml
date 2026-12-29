@@ -1,0 +1,167 @@
+name: Deploy to one.com
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-onecom
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Build production bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY repository secret."
+            exit 1
+          fi
+          npm run build
+          test -f dist/index.html
+          test -f dist/.htaccess
+          find dist -type d -exec chmod 755 {} +
+          find dist -type f -exec chmod 644 {} +
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-bundle
+          path: dist/
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    name: Deploy dist to one.com
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-bundle
+          path: dist/
+
+      - name: Verify bundle integrity
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+
+      - name: Install transfer tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rsync sshpass lftp
+
+      - name: Upload to one.com webspace
+        env:
+          ONECOM_SSH_HOST: ${{ secrets.ONECOM_SSH_HOST }}
+          ONECOM_SSH_USER: ${{ secrets.ONECOM_SSH_USER }}
+          ONECOM_SSH_KNOWN_HOSTS: ${{ secrets.ONECOM_SSH_KNOWN_HOSTS }}
+          ONECOM_SSH_KEY: ${{ secrets.ONECOM_SSH_KEY }}
+          ONECOM_SSH_PASSWORD: ${{ secrets.ONECOM_SSH_PASSWORD }}
+          ONECOM_WEB_ROOT: ${{ vars.ONECOM_WEB_ROOT }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$ONECOM_SSH_HOST" ] || [ -z "$ONECOM_SSH_USER" ]; then
+            echo "::error::Missing ONECOM_SSH_HOST or ONECOM_SSH_USER repository secret."
+            exit 1
+          fi
+          if [ -z "$ONECOM_SSH_KEY" ] && [ -z "$ONECOM_SSH_PASSWORD" ]; then
+            echo "::error::Set ONECOM_SSH_PASSWORD (or ONECOM_SSH_KEY) in repository Actions secrets before deploying."
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          if [ -n "$ONECOM_SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$ONECOM_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -4 -t ed25519 "$ONECOM_SSH_HOST" > ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+          SSH_OPTS="-4 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          if [ -n "$ONECOM_SSH_KEY" ]; then
+            printf '%s\n' "$ONECOM_SSH_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            SSH_CMD="ssh $SSH_OPTS -i $HOME/.ssh/deploy_key -o BatchMode=yes"
+            run_ssh() { $SSH_CMD "${ONECOM_SSH_USER}@${ONECOM_SSH_HOST}" "$@"; }
+          else
+            export SSHPASS="$ONECOM_SSH_PASSWORD"
+            SSH_CMD="sshpass -e ssh $SSH_OPTS -o PubkeyAuthentication=no"
+            run_ssh() { sshpass -e ssh $SSH_OPTS -o PubkeyAuthentication=no "${ONECOM_SSH_USER}@${ONECOM_SSH_HOST}" "$@"; }
+          fi
+
+          if [ -n "$ONECOM_WEB_ROOT" ]; then
+            REMOTE_DIR="$ONECOM_WEB_ROOT"
+          else
+            REMOTE_DIR="$(run_ssh 'for d in "$HOME/httpd.www" "$HOME/www" "$HOME/public_html" "/www"; do if [ -d "$d" ]; then printf "%s" "$d"; exit 0; fi; done; exit 1' || true)"
+          fi
+
+          if [ -z "$REMOTE_DIR" ]; then
+            echo "::error::Could not auto-detect one.com webroot directory. Set the ONECOM_WEB_ROOT repository variable."
+            run_ssh 'pwd && ls -la' || true
+            exit 1
+          fi
+          echo "Detected remote webroot: $REMOTE_DIR"
+
+          if run_ssh 'command -v rsync >/dev/null 2>&1'; then
+            echo "Deploying via rsync over SSH..."
+            rsync -rlz --delete --checksum \
+              --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+              --exclude='.well-known/' \
+              --exclude='cgi-bin/' \
+              -e "$SSH_CMD" \
+              dist/ "${ONECOM_SSH_USER}@${ONECOM_SSH_HOST}:${REMOTE_DIR}/"
+          else
+            echo "Remote rsync unavailable; deploying via SFTP mirror (lftp)..."
+            if [ -n "$ONECOM_SSH_KEY" ]; then
+              LFTP_PROGRAM="ssh -a -x $SSH_OPTS -i $HOME/.ssh/deploy_key -o BatchMode=yes -l ${ONECOM_SSH_USER}"
+            else
+              LFTP_PROGRAM="sshpass -e ssh -a -x $SSH_OPTS -o PubkeyAuthentication=no -l ${ONECOM_SSH_USER}"
+            fi
+            lftp -e "
+              set net:max-retries 2;
+              set sftp:connect-program \"$LFTP_PROGRAM\";
+              open sftp://${ONECOM_SSH_HOST};
+              mirror -R --delete --parallel=4 --exclude-glob .well-known/ --exclude-glob cgi-bin/ dist \"$REMOTE_DIR\";
+              bye
+            "
+          fi
+
+      - name: Smoke-test live site
+        run: |
+          sleep 3
+          curl -fsSI "https://profesornazif.com/?_check=${GITHUB_RUN_ID}" | head -n 5
+          curl -fsSI "https://profesornazif.com/gorevler?_check=${GITHUB_RUN_ID}" | head -n 5
+          curl -fsSI "https://profesornazif.com/nazif-portrait.png?_check=${GITHUB_RUN_ID}" | head -n 5
+          HTTP_STATUS="$(curl -s -o /dev/null -w '%{http_code}' "http://profesornazif.com/?_check=${GITHUB_RUN_ID}")"
+          echo "HTTP redirect status: $HTTP_STATUS"
+          test "$HTTP_STATUS" = "301" -o "$HTTP_STATUS" = "308"
