@@ -126,17 +126,21 @@ jobs:
               resolve_dir() {
                 readlink -f "$1" 2>/dev/null || printf "%s" "$1"
               }
-              if [ -d "$HOME/webroots" ]; then
+              if [ -d "$HOME/webroots/" ]; then
                 target=""
-                if [ -d "$HOME/webroots/profesornazif.com" ]; then
-                  target="$HOME/webroots/profesornazif.com"
-                else
-                  matches="$(find -L "$HOME/webroots" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)"
+                for candidate in "$HOME/webroots/profesornazif.com" "$HOME/webroots/www.profesornazif.com" "$HOME/webroots/default"; do
+                  if [ -d "$candidate" ]; then
+                    target="$candidate"
+                    break
+                  fi
+                done
+                if [ -z "$target" ]; then
+                  matches="$(find -L "$HOME/webroots/" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)"
                   count="$(printf "%s\n" "$matches" | grep -c . || true)"
                   if [ "$count" -eq 1 ]; then
                     target="$matches"
                   else
-                    target="$(printf "%s\n" "$matches" | grep -i "profesornazif" | head -n 1 || true)"
+                    target="$(printf "%s\n" "$matches" | grep -iE "profesornazif|www|public|htdocs" | head -n 1 || true)"
                   fi
                 fi
                 if [ -n "$target" ]; then
@@ -159,7 +163,7 @@ jobs:
 
           if [ -z "$REMOTE_DIR" ]; then
             echo "::error::Could not auto-detect one.com webroot directory. Set the ONECOM_WEB_ROOT repository variable."
-            run_ssh 'pwd && ls -la "$HOME" && ls -la "$HOME/webroots" 2>/dev/null || true' || true
+            run_ssh 'echo "=== PWD ==="; pwd; echo "=== HOME ==="; ls -la "$HOME/"; echo "=== WEBROOTS ==="; ls -la "$HOME/webroots/" 2>&1 || true; echo "=== FIND WEBROOTS ==="; find -L "$HOME/webroots/" -maxdepth 2 2>&1 || true; echo "=== PARENT ==="; ls -la "$(dirname "$HOME")" 2>&1 || true' || true
             exit 1
           fi
           echo "Detected remote webroot: $REMOTE_DIR"
