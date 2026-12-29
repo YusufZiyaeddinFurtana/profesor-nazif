@@ -128,7 +128,12 @@ jobs:
               }
               if [ -d "$HOME/webroots/" ]; then
                 target=""
-                for candidate in "$HOME/webroots/profesornazif.com" "$HOME/webroots/www.profesornazif.com" "$HOME/webroots/default"; do
+                for candidate in \
+                  "$HOME/webroots/by-route/profesornazif.com_" \
+                  "$HOME/webroots/by-route/profesornazif.com" \
+                  "$HOME/webroots/profesornazif.com" \
+                  "$HOME/webroots/www.profesornazif.com" \
+                  "$HOME/webroots/default"; do
                   if [ -d "$candidate" ]; then
                     target="$candidate"
                     break
