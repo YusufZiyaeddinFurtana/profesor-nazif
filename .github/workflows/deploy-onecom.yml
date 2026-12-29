@@ -122,12 +122,44 @@ jobs:
           if [ -n "$ONECOM_WEB_ROOT" ]; then
             REMOTE_DIR="$ONECOM_WEB_ROOT"
           else
-            REMOTE_DIR="$(run_ssh 'for d in "$HOME/httpd.www" "$HOME/www" "$HOME/public_html" "/www"; do if [ -d "$d" ]; then printf "%s" "$d"; exit 0; fi; done; exit 1' || true)"
+            REMOTE_DIR="$(run_ssh '
+              resolve_dir() {
+                readlink -f "$1" 2>/dev/null || printf "%s" "$1"
+              }
+              if [ -d "$HOME/webroots" ]; then
+                target=""
+                if [ -d "$HOME/webroots/profesornazif.com" ]; then
+                  target="$HOME/webroots/profesornazif.com"
+                else
+                  matches="$(find -L "$HOME/webroots" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)"
+                  count="$(printf "%s\n" "$matches" | grep -c . || true)"
+                  if [ "$count" -eq 1 ]; then
+                    target="$matches"
+                  else
+                    target="$(printf "%s\n" "$matches" | grep -i "profesornazif" | head -n 1 || true)"
+                  fi
+                fi
+                if [ -n "$target" ]; then
+                  for sub in httpd.www www public_html public; do
+                    if [ -d "$target/$sub" ]; then
+                      resolve_dir "$target/$sub"
+                      exit 0
+                    fi
+                  done
+                  resolve_dir "$target"
+                  exit 0
+                fi
+              fi
+              for d in "$HOME/httpd.www" "$HOME/www" "$HOME/public_html" "/www"; do
+                if [ -d "$d" ]; then resolve_dir "$d"; exit 0; fi
+              done
+              exit 1
+            ' || true)"
           fi
 
           if [ -z "$REMOTE_DIR" ]; then
             echo "::error::Could not auto-detect one.com webroot directory. Set the ONECOM_WEB_ROOT repository variable."
-            run_ssh 'pwd && ls -la' || true
+            run_ssh 'pwd && ls -la "$HOME" && ls -la "$HOME/webroots" 2>/dev/null || true' || true
             exit 1
           fi
           echo "Detected remote webroot: $REMOTE_DIR"
@@ -159,7 +191,7 @@ jobs:
       - name: Smoke-test live site
         run: |
           sleep 3
-          curl -fsSI "https://profesornazif.com/?_check=${GITHUB_RUN_ID}" | head -n 5
+          curl -fsSL "https://profesornazif.com/?_check=${GITHUB_RUN_ID}" | grep -q "Profesör Nazif"
           curl -fsSI "https://profesornazif.com/gorevler?_check=${GITHUB_RUN_ID}" | head -n 5
           curl -fsSI "https://profesornazif.com/nazif-portrait.png?_check=${GITHUB_RUN_ID}" | head -n 5
           HTTP_STATUS="$(curl -s -o /dev/null -w '%{http_code}' "http://profesornazif.com/?_check=${GITHUB_RUN_ID}")"
